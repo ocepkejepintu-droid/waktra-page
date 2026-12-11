@@ -80,7 +80,7 @@ export function GiveFlow() {
 
   const setFreq = (monthly: boolean) => {
     once.current = !monthly
-    g.setMonthly(monthly)
+    setMonthly(monthly)
   }
   const openList = () => {
     setChoosing(true)
@@ -88,8 +88,11 @@ export function GiveFlow() {
     requestAnimationFrame(() => list.current?.querySelector<HTMLInputElement>('input:checked')?.focus())
   }
 
-  // Ten digits at most, so the largest amount (Rp 9.999.999.999) still fits the field.
-  const setDigits = (v: string) => g.setAmount(parseInt(v.replace(/\D/g, '').replace(/^0+/, '').slice(0, 10), 10) || 0)
+  // Ten digits at most, so the largest amount (Rp 9.999.999.999) still fits the field. Anything longer is not taken.
+  const toAmount = (v: string) => {
+    const d = v.replace(/\D/g, '').replace(/^0+/, '')
+    return d.length > 10 ? g.amount : parseInt(d, 10) || 0
+  }
 
   const onAmount = (e: ChangeEvent<HTMLInputElement>) => {
     const el = e.target
@@ -102,22 +105,23 @@ export function GiveFlow() {
       if (kind === 'deleteContentBackward') left = left.slice(0, -1)
       if (kind === 'deleteContentForward') right = right.slice(1)
     }
-    setDigits(left + right)
-    // Re-formatting sends the caret to the end. Put it back, counted in digits to its right because separators move.
+    const n = toAmount(left + right)
+    g.setAmount(n)
+    // Re-formatting sends the caret to the end. When it was elsewhere, write the new text now and put the caret back,
+    // counted in digits to its right because separators move. React then finds the field up to date and leaves it alone.
+    // Done here, not a frame later, so a quick second keystroke still lands at the caret.
     if (right) {
-      requestAnimationFrame(() => {
-        if (document.activeElement !== el) return
-        let i = el.value.length
-        for (let n = right.length; n > 0 && i > 0; i--) if (/\d/.test(el.value[i - 1])) n--
-        el.setSelectionRange(i, i)
-      })
+      el.value = n ? fmt(n, lang) : ''
+      let i = el.value.length
+      for (let k = right.length; k > 0 && i > 0; i--) if (/\d/.test(el.value[i - 1])) k--
+      el.setSelectionRange(i, i)
     }
   }
   // A pasted "1.500.000,00" or "250,000.00 IDR" must not turn its cents into two more digits.
   // Cents are one or two digits after a dot or comma; a thousands group always has three.
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault()
-    setDigits(e.clipboardData.getData('text').replace(/[.,]\d{1,2}(?!\d)/, ''))
+    g.setAmount(toAmount(e.clipboardData.getData('text').replace(/[.,]\d{1,2}(?!\d)/, '')))
   }
   // Step 1's amount field and the one step 3 shows while the amount is missing are the same field twice.
   const amountInput = {

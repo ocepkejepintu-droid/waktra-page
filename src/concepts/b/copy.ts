@@ -79,7 +79,7 @@ const id = {
     legal: 'Legalitas yayasan',
     legalHide: 'Tutup data lengkap',
   },
-  sticky: { go: 'Lanjutkan', goPlain: 'Lanjutkan dukungan Anda', monthly: 'setiap bulan', once: 'satu kali' },
+  sticky: { go: 'Lanjutkan', goPlain: 'Lanjutkan dukungan Anda' },
 }
 
 type BCopy = typeof id
@@ -160,7 +160,7 @@ const en: BCopy = {
     legal: 'Legal status',
     legalHide: 'Hide full details',
   },
-  sticky: { go: 'Continue', goPlain: 'Continue your support', monthly: 'every month', once: 'one time' },
+  sticky: { go: 'Continue', goPlain: 'Continue your support' },
 }
 
 export const B: Record<Lang, BCopy> = { id, en }
