@@ -1,39 +1,131 @@
-@import '@fontsource-variable/unbounded';
-@import '@fontsource-variable/hanken-grotesk';
+/* Only the Latin subsets: the page is Indonesian and English, and the preview inlines every font file. */
+@font-face {
+  font-family: 'Unbounded Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../../../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Hanken Grotesk Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+}
 
-/* Panggung Malam: a warm stage at night. The light comes from the five notes and one amber spot. */
+/* Panggung Malam: one dark stage. Light comes from the five notes; amber is kept for the ask. */
 :root {
   color-scheme: dark;
   --display: 'Unbounded Variable', system-ui, sans-serif;
   --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --background: #120E0C;
   --foreground: #F3ECE3;
-  --card: #1C1613;
+  --card: #120E0C;
   --card-foreground: #F3ECE3;
-  --popover: #221B17;
+  --popover: #1C1613;
   --popover-foreground: #F3ECE3;
   --primary: #FACC58;
   --primary-foreground: #1A1305;
   --secondary: #F3ECE3;
   --secondary-foreground: #120E0C;
-  --muted: #261E1A;
+  --muted: #1C1613;
   --muted-foreground: #BDB1A4;
-  --accent: #2C231E;
+  --accent: #1C1613;
   --accent-foreground: #F3ECE3;
-  --border: rgb(255 236 214 / 0.13);
-  --input: rgb(255 236 214 / 0.22);
+  --border: rgb(255 236 214 / 0.16);
+  --input: rgb(255 236 214 / 0.4);
   --ring: #FACC58;
-  --radius: 0.875rem;
+  --radius: 0.5rem;
   --selection: #FACC58;
   --selection-ink: #1A1305;
-  --amber: rgb(250 176 88);
+  --wa: #25A85F;
 }
 
-.give-card, .slip { background: var(--card); box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.9); }
-.corp { background: #2A1F12; border: 1px solid rgb(250 204 88 / 0.28); }
-.wa-btn { background: #25A85F; color: #06140B; }
-.wa-btn:hover { background: #2DBE6C; }
-.photo-slot { background: #1A1512; }
+/* In the components layer, so a utility on the same element (hidden, min-h-11, text-foreground) still wins. */
+@layer components {
+/* Type: light, sentence-case display; small tracked labels; nothing bold, nothing in capitals but labels. */
+.display { font-family: var(--display); font-weight: 300; line-height: 1.08; letter-spacing: -0.025em; }
+.h2 { font-size: clamp(1.75rem, 3.5vw, 3.125rem); }
+.label { font-size: 0.8125rem; line-height: 1.35; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); }
+.lede { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.5; color: rgb(243 236 227 / 0.86); }
+.small { font-size: 0.9375rem; line-height: 1.55; color: var(--muted-foreground); }
 
-/* A soft stage light, sized to its section so it never shows an edge. */
-.stagelight { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(250 176 88 / 0.12), transparent 70%); }
+/* The five notes as one line. Used three times on the page. */
+.fiveline {
+  height: 2px;
+  background: linear-gradient(90deg, #FACC58 0 20%, #F58A5A 20% 40%, #BB264D 40% 60%, #E6A8CC 60% 80%, #A2D6D8 80% 100%);
+}
+
+/* The one ask. */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 3.375rem; padding: 0.5rem 1.875rem; border-radius: 999px;
+  background: var(--primary); color: var(--primary-foreground);
+  font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-align: center;
+  transition: background-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill:hover { background: #FFDA7A; }
+.pill:active { transform: scale(0.98); }
+.pill-sm { min-height: 2.5rem; padding: 0.25rem 1.25rem; font-size: 0.9375rem; }
+
+.tlink { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.4em; text-decoration-color: rgb(243 236 227 / 0.4); transition: text-decoration-color 0.2s; }
+.tlink:hover, button:hover > .tlink { text-decoration-color: currentColor; }
+
+.wa-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.65rem; width: 100%;
+  min-height: 3.5rem; padding: 0.5rem 1.5rem; border-radius: 999px;
+  background: var(--wa); color: #06140B; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-align: center;
+  transition: background-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wa-btn:hover { background: #2DBE6C; }
+.wa-btn:active { transform: scale(0.99); }
+
+/* Fields are a line, not a box. */
+.field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--input); border-radius: 0; padding: 0.625rem 0; font-size: 1.125rem; color: var(--foreground); transition: border-color 0.2s; }
+.field::placeholder { color: rgb(189 177 164 / 0.7); }
+.field:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px 0 0 var(--primary); }
+.money { display: flex; align-items: baseline; gap: 0.75rem; border-bottom: 1px solid var(--input); transition: border-color 0.2s, box-shadow 0.2s; }
+.money:focus-within { border-bottom-color: var(--primary); box-shadow: 0 1px 0 0 var(--primary); }
+.money input { outline: none; }
+
+/* Native radios drawn as a quiet ring with one amber dot. */
+.dot {
+  appearance: none; flex: none; width: 1.25rem; height: 1.25rem; margin: 0; border-radius: 50%;
+  border: 1px solid var(--input); background: transparent; display: grid; place-content: center; transition: border-color 0.2s;
+}
+.dot::before { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--primary); transform: scale(0); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.dot:checked { border-color: var(--primary); }
+.dot:checked::before { transform: scale(1); }
+
+.chip { min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.9375rem; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
+.chip:hover { border-color: rgb(243 236 227 / 0.5); }
+.chip[aria-pressed='true'] { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+.seg label { display: grid; place-items: center; min-height: 2.75rem; border-radius: 999px; font-size: 1rem; cursor: pointer; color: var(--muted-foreground); transition: background-color 0.2s, color 0.2s; }
+.seg label:has(:checked) { background: var(--foreground); color: var(--background); }
+.seg label:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+.gapdots { background-image: linear-gradient(90deg, rgb(189 177 164 / 0.75) 0 3px, transparent 3px 9px); background-size: 9px 100%; }
+
+/* Stage light: one amber glow from the floor, and once more, fainter, behind the giving steps. */
+.floor { background: radial-gradient(60% 55% at 72% 100%, rgb(250 176 88 / 0.16), transparent 72%); }
+.floor-soft { background: radial-gradient(55% 60% at 50% 0%, rgb(250 176 88 / 0.07), transparent 70%); }
+@media (width < 56.25rem) { .floor { background: radial-gradient(90% 45% at 50% 100%, rgb(250 176 88 / 0.16), transparent 72%); } }
+
+}
+
+/* The header is clear over the pinned stage, then a solid band that fades out at its lower edge. */
+header::before { content: ''; position: absolute; inset: 0 0 -1.25rem 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: linear-gradient(var(--background) 72%, rgb(18 14 12 / 0)); }
+header.head-solid::before { opacity: 1; }
+
+/* First moment: the words arrive within half a second, before the lights finish rising. */
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.arrive > * { animation: arrive 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.arrive > :nth-child(2) { animation-delay: 0.05s; }
+.arrive > :nth-child(3) { animation-delay: 0.1s; }
+.arrive > :nth-child(4) { animation-delay: 0.15s; }
+.arrive > :nth-child(5) { animation-delay: 0.2s; }
+@media (prefers-reduced-motion: reduce) { .arrive > * { animation: none; } }
