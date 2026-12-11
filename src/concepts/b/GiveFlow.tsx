@@ -263,7 +263,7 @@ export function GiveFlow() {
 
           <div className="grid gap-2">
             <p className="label">Bank Mandiri · {b.acct}</p>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
               {/* Grouped 4-4-5 with margins, not spaces, so selecting it copies the plain digits. Screen readers get one digit at a time. */}
               <p className="font-display text-[clamp(1.5rem,6.6vw,2.25rem)] leading-tight font-light tracking-[0.01em] tabular-nums">
                 <span aria-hidden>
@@ -282,7 +282,10 @@ export function GiveFlow() {
           <div className="grid gap-1.5">
             <p className="label">{b.holderLabel}</p>
             <p className="leading-snug font-medium">{b.holder}</p>
-            <p className="small">{t.legal.rows[2].join(': ')} · {t.legal.rows[3].join(' ')}</p>
+            {/* The decree and registration numbers never break in the middle. */}
+            <p className="small">
+              {t.legal.rows[2][0]}: <span className="whitespace-nowrap">{t.legal.rows[2][1]}</span> · <span className="whitespace-nowrap">{t.legal.rows[3].join(' ')}</span>
+            </p>
             <p className="small">{b.relation}</p>
           </div>
 
@@ -302,7 +305,7 @@ export function GiveFlow() {
           <p role="status" className="sr-only">{copied === 'acct' ? f.copiedAcct : copied === 'amt' ? f.copiedAmt : ''}</p>
           {copyFail && (copyFail === 'acct' || g.amount > 0) && <p role="alert" className="small">{f.copyFail} {copyFail === 'acct' ? ACCOUNT : g.amount}</p>}
 
-          <p className="border-l-2 border-primary pl-4 leading-normal font-medium text-balance">{b.warn}</p>
+          <p className="border-l-2 border-[var(--mark)] pl-4 leading-normal font-medium text-balance">{b.warn}</p>
           <p className="small">{b.abroad}</p>
         </section>
 
@@ -329,7 +332,7 @@ export function GiveFlow() {
                 <span className="text-lg text-muted-foreground" aria-hidden>Rp</span>
                 <input id="amountPaid" {...amountInput} onFocus={() => setAskHere(true)} aria-describedby={needAmount ? uid + 'err' : undefined} aria-invalid={needAmount || undefined} />
               </div>
-              {needAmount && <p id={uid + 'err'} role="alert" className="border-l-2 border-primary pl-3 text-[0.9375rem]">{b.needAmount}</p>}
+              {needAmount && <p id={uid + 'err'} role="alert" className="border-l-2 border-[var(--mark)] pl-3 text-[0.9375rem]">{b.needAmount}</p>}
             </Group>
           )}
 
