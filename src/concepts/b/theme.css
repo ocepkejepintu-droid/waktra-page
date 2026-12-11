@@ -14,19 +14,29 @@
   src: url('../../../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations');
 }
 
-/* Panggung Malam: one dark stage. Light comes from the five notes; amber is kept for the ask. */
+/*
+ * Panggung Malam: a dark stage and a lit house.
+ * Two grounds share every component. "night" is the stage: performance and appeal.
+ * "day" is paper: evidence and the giving form. Components read tokens only, so they work on both.
+ */
 :root {
-  color-scheme: dark;
   --display: 'Unbounded Variable', system-ui, sans-serif;
   --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --primary: #FACC58;
+  --primary-foreground: #1A1305;
+  --radius: 0.5rem;
+  --selection: #FACC58;
+  --selection-ink: #1A1305;
+  --wa: #25A85F;
+}
+:root, .night {
+  color-scheme: dark;
   --background: #120E0C;
   --foreground: #F3ECE3;
   --card: #120E0C;
   --card-foreground: #F3ECE3;
   --popover: #1C1613;
   --popover-foreground: #F3ECE3;
-  --primary: #FACC58;
-  --primary-foreground: #1A1305;
   --secondary: #F3ECE3;
   --secondary-foreground: #120E0C;
   --muted: #1C1613;
@@ -36,11 +46,34 @@
   --border: rgb(255 236 214 / 0.16);
   --input: rgb(255 236 214 / 0.4);
   --ring: #FACC58;
-  --radius: 0.5rem;
-  --selection: #FACC58;
-  --selection-ink: #1A1305;
-  --wa: #25A85F;
+  /* Selected radios and focused field lines. */
+  --mark: #FACC58;
+  --sleeve-dark: #2A201B;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
 }
+.day {
+  color-scheme: light;
+  --background: #F4EEE5;
+  --foreground: #17120F;
+  --card: #F4EEE5;
+  --card-foreground: #17120F;
+  --popover: #FCFAF6;
+  --popover-foreground: #17120F;
+  --secondary: #17120F;
+  --secondary-foreground: #F4EEE5;
+  --muted: #EAE2D6;
+  --muted-foreground: #62584E;
+  --accent: #EAE2D6;
+  --accent-foreground: #17120F;
+  --border: rgb(23 18 15 / 0.15);
+  --input: rgb(23 18 15 / 0.45);
+  --ring: #17120F;
+  --mark: #17120F;
+  --sleeve-dark: #1D1613;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+}
+/* A ground paints itself: colour, ink and a little paper or film grain. */
+.ground { background-color: var(--background); background-image: var(--grain); color: var(--foreground); }
 
 /* In the components layer, so a utility on the same element (hidden, min-h-11, text-foreground) still wins. */
 @layer components {
@@ -48,10 +81,12 @@
 .display { font-family: var(--display); font-weight: 300; line-height: 1.08; letter-spacing: -0.025em; }
 .h2 { font-size: clamp(1.75rem, 3.5vw, 3.125rem); }
 .label { font-size: 0.8125rem; line-height: 1.35; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); }
-.lede { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.5; color: rgb(243 236 227 / 0.86); }
+.lede { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.5; color: color-mix(in srgb, var(--foreground) 86%, transparent); }
 .small { font-size: 0.9375rem; line-height: 1.55; color: var(--muted-foreground); }
+/* Figures in the evidence: the one place type is allowed to be very large. */
+.figure { font-family: var(--display); font-weight: 200; font-size: clamp(3.25rem, 7vw, 6rem); line-height: 0.95; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 
-/* The five notes as one line. Used three times on the page. */
+/* The five notes as one line. It marks the three places where the ground changes. */
 .fiveline {
   height: 2px;
   background: linear-gradient(90deg, #FACC58 0 20%, #F58A5A 20% 40%, #BB264D 40% 60%, #E6A8CC 60% 80%, #A2D6D8 80% 100%);
@@ -63,43 +98,45 @@
   min-height: 3.375rem; padding: 0.5rem 1.875rem; border-radius: 999px;
   background: var(--primary); color: var(--primary-foreground);
   font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-align: center;
+  box-shadow: inset 0 0 0 1px rgb(26 19 5 / 0.1);
   transition: background-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .pill:hover { background: #FFDA7A; }
 .pill:active { transform: scale(0.98); }
 .pill-sm { min-height: 2.5rem; padding: 0.25rem 1.25rem; font-size: 0.9375rem; }
 
-.tlink { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.4em; text-decoration-color: rgb(243 236 227 / 0.4); transition: text-decoration-color 0.2s; }
+.tlink { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.4em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 0.2s; }
 .tlink:hover, button:hover > .tlink { text-decoration-color: currentColor; }
 
 .wa-btn {
   display: flex; align-items: center; justify-content: center; gap: 0.65rem; width: 100%;
   min-height: 3.5rem; padding: 0.5rem 1.5rem; border-radius: 999px;
-  background: var(--wa); color: #06140B; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-align: center;
+  background: var(--wa); color: #06140B; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance;
   transition: background-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .wa-btn:hover { background: #2DBE6C; }
 .wa-btn:active { transform: scale(0.99); }
+@media (width < 21.25rem) { .wa-btn { padding-inline: 1rem; font-size: 1rem; } }
 
 /* Fields are a line, not a box. */
 .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--input); border-radius: 0; padding: 0.625rem 0; font-size: 1.125rem; color: var(--foreground); transition: border-color 0.2s; }
-.field::placeholder { color: rgb(189 177 164 / 0.7); }
-.field:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px 0 0 var(--primary); }
+.field::placeholder { color: color-mix(in srgb, var(--muted-foreground) 70%, transparent); }
+.field:focus { outline: none; border-bottom-color: var(--mark); box-shadow: 0 1px 0 0 var(--mark); }
 .money { display: flex; align-items: baseline; gap: 0.75rem; border-bottom: 1px solid var(--input); transition: border-color 0.2s, box-shadow 0.2s; }
-.money:focus-within { border-bottom-color: var(--primary); box-shadow: 0 1px 0 0 var(--primary); }
+.money:focus-within { border-bottom-color: var(--mark); box-shadow: 0 1px 0 0 var(--mark); }
 .money input { outline: none; }
 
-/* Native radios drawn as a quiet ring with one amber dot. */
+/* Native radios drawn as a quiet ring with one dot. */
 .dot {
   appearance: none; flex: none; width: 1.25rem; height: 1.25rem; margin: 0; border-radius: 50%;
   border: 1px solid var(--input); background: transparent; display: grid; place-content: center; transition: border-color 0.2s;
 }
-.dot::before { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--primary); transform: scale(0); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
-.dot:checked { border-color: var(--primary); }
+.dot::before { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--mark); transform: scale(0); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.dot:checked { border-color: var(--mark); }
 .dot:checked::before { transform: scale(1); }
 
 .chip { min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.9375rem; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
-.chip:hover { border-color: rgb(243 236 227 / 0.5); }
+.chip:hover { border-color: color-mix(in srgb, currentColor 50%, transparent); }
 .chip[aria-pressed='true'] { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
 
 .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
@@ -107,18 +144,27 @@
 .seg label:has(:checked) { background: var(--foreground); color: var(--background); }
 .seg label:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
 
-.gapdots { background-image: linear-gradient(90deg, rgb(189 177 164 / 0.75) 0 3px, transparent 3px 9px); background-size: 9px 100%; }
+/* The lesson fee as one bar: the family's part, the part a Kakak Asuh takes on, and what is still open. */
+.gap-open { border: 1px dashed color-mix(in srgb, var(--foreground) 45%, transparent); }
 
-/* Stage light: one amber glow from the floor, and once more, fainter, behind the giving steps. */
-.floor { background: radial-gradient(60% 55% at 72% 100%, rgb(250 176 88 / 0.16), transparent 72%); }
-.floor-soft { background: radial-gradient(55% 60% at 50% 0%, rgb(250 176 88 / 0.07), transparent 70%); }
-@media (width < 56.25rem) { .floor { background: radial-gradient(90% 45% at 50% 100%, rgb(250 176 88 / 0.16), transparent 72%); } }
+/* Stage light: beams behind the five columns, one glow from the floor, one wash from above. */
+.floor { background: radial-gradient(60% 55% at 72% 100%, rgb(250 176 88 / 0.2), transparent 72%), radial-gradient(70% 60% at 82% -10%, rgb(187 38 77 / 0.14), transparent 70%); }
+@media (width < 56.25rem) { .floor { background: radial-gradient(90% 45% at 50% 100%, rgb(250 176 88 / 0.2), transparent 72%), radial-gradient(120% 40% at 80% -8%, rgb(187 38 77 / 0.14), transparent 70%); } }
+.beam { position: absolute; filter: blur(22px); transform-origin: 50% 100%; animation: beam 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes beam { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Night sections after the stage keep a trace of that light, so the black is never empty. */
+.wash { background: radial-gradient(50% 42rem at 12% 0%, rgb(187 38 77 / 0.16), transparent 70%), radial-gradient(46% 38rem at 96% 30%, rgb(250 176 88 / 0.1), transparent 70%); }
 
 }
 
-/* The header is clear over the pinned stage, then a solid band that fades out at its lower edge. */
+/* The giving form is the one lit object on the page: a sheet of paper lifted off its ground. */
+.sheet { --background: #FCFAF6; --card: #FCFAF6; background: var(--background); color: var(--foreground); border-radius: 1.75rem; box-shadow: 0 0 0 1px rgb(23 18 15 / 0.06), 0 36px 80px -48px rgb(23 18 15 / 0.45); }
+.night .sheet { box-shadow: 0 0 0 1px rgb(255 236 214 / 0.14), 0 60px 140px -50px rgb(250 176 88 / 0.5); }
+
+/* The header is clear over the pinned stage, then a solid band of the ground beneath it, fading at its lower edge. */
+header { transition: color 0.3s; }
 header::before { content: ''; position: absolute; inset: 0 0 -1.25rem 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.3s;
-  background: linear-gradient(var(--background) 72%, rgb(18 14 12 / 0)); }
+  background: linear-gradient(var(--background) 72%, transparent); }
 header.head-solid::before { opacity: 1; }
 
 /* First moment: the words arrive within half a second, before the lights finish rising. */
@@ -128,4 +174,19 @@ header.head-solid::before { opacity: 1; }
 .arrive > :nth-child(3) { animation-delay: 0.1s; }
 .arrive > :nth-child(4) { animation-delay: 0.15s; }
 .arrive > :nth-child(5) { animation-delay: 0.2s; }
-@media (prefers-reduced-motion: reduce) { .arrive > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .arrive > *, .beam { animation: none; } }
+
+/* Keyboard focus is never left under the fixed header, or under the floating ask on phones. */
+:where(a, button, input, [tabindex]) { scroll-margin-top: 5.5rem; }
+@media (width < 48rem) { :where(a, button, input, [tabindex]) { scroll-margin-bottom: 7rem; } }
+
+/* Windows high contrast: selected states and buttons keep a visible shape. */
+@media (forced-colors: active) {
+  .dot:checked { border-color: Highlight; }
+  .dot:checked::before { background: Highlight; forced-color-adjust: none; }
+  .chip[aria-pressed='true'], .seg label:has(:checked) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .pill, .wa-btn { border: 1px solid ButtonText; }
+  header.head-solid::before { background: Canvas; }
+  .fiveline { forced-color-adjust: none; }
+  [data-slot='accordion-trigger']:focus-visible { outline: 3px solid Highlight; }
+}

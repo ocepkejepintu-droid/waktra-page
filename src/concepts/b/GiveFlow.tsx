@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ClipboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { ACCOUNT, EMAIL, WA_DISPLAY, type PurposeKey } from '@/content'
 import { useLang } from '@/shared/i18n'
 import { fmt, useGive } from '@/shared/give'
 import { RollingNumber } from '@/shared/sections'
-import { cn } from '@/lib/utils'
 import { B } from './copy'
+import { useMessage } from './message'
+import { markSent, useSent } from './sent'
 
 const PURPOSE_KEYS: PurposeKey[] = ['kakakasuh', 'umum', 'pembinaan', 'swararaba', 'panggung', 'sarana']
 /** The three legal rows a donor checks first: ministry approval, business number, the account. */
@@ -18,11 +19,15 @@ function WhatsAppGlyph() {
   )
 }
 
-function StepHead({ n, title, id }: { n: number; title: string; id?: string }) {
+/** A step heading. It can take focus (never by Tab), so a jump to the form has somewhere to land. */
+function StepHead({ n, step, title, id }: { n: number; step: string; title: string; id: string }) {
   return (
-    <h3 id={id} className="flex scroll-mt-24 items-baseline gap-4 border-t border-border pt-5">
+    <h3 id={id} tabIndex={-1} className="flex scroll-mt-24 items-baseline gap-4 border-t border-border pt-5 outline-none">
       <span className="font-display text-[1.625rem] leading-none font-light text-muted-foreground tabular-nums" aria-hidden>{n}</span>
-      <span className="text-[1.3125rem] leading-snug font-medium">{title}</span>
+      <span className="text-[1.3125rem] leading-snug font-medium">
+        <span className="sr-only">{step} {n}: </span>
+        {title}
+      </span>
     </h3>
   )
 }
@@ -45,61 +50,131 @@ export function GiveFlow() {
   const b = B[lang].give
   const f = t.form
   const g = useGive()
+  const msg = useMessage()
+  const sent = useSent()
   const uid = useId()
-  const [raw, setRaw] = useState('')
   const [choosing, setChoosing] = useState(false)
   const [needAmount, setNeedAmount] = useState(false)
-  const [sent, setSent] = useState(false)
+  // Keeps step 3's own amount field in place once the donor is in it; otherwise it would vanish at the first digit.
+  const [askHere, setAskHere] = useState(false)
   const [copied, setCopied] = useState<'' | 'acct' | 'amt'>('')
-  const [copyFail, setCopyFail] = useState('')
+  const [copyFail, setCopyFail] = useState<'' | 'acct' | 'amt'>('')
   const timer = useRef(0)
-  useEffect(() => setRaw(g.amount ? fmt(g.amount, lang) : ''), [g.amount, lang])
+  const list = useRef<HTMLFieldSetElement>(null)
+  // The donor asked for a one-time gift. Kakak Asuh is always monthly, so this brings their choice back after it.
+  const once = useRef(false)
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     if (g.amount) setNeedAmount(false)
   }, [g.amount])
 
-  const onAmount = (v: string) => {
-    const d = v.replace(/\D/g, '').replace(/^0+/, '').slice(0, 13)
-    g.setAmount(d ? parseInt(d, 10) : 0)
-    setRaw(d ? fmt(parseInt(d, 10), lang) : '')
+  const kakak = g.purpose === 'kakakasuh'
+  const { setMonthly } = g
+  // An effect, not a click handler, because the programme buttons elsewhere on the page change the purpose too.
+  useEffect(() => {
+    if (!kakak && once.current) setMonthly(false)
+  }, [kakak, setMonthly])
+  const current = b.purposes[g.purpose]
+  const raw = g.amount ? fmt(g.amount, lang) : ''
+  const preset = (p: number) => (p >= 1e6 ? fmt(p / 1e6, lang) + (lang === 'en' ? 'm' : ' jt') : fmt(p / 1000, lang) + (lang === 'en' ? 'k' : ' rb'))
+
+  const setFreq = (monthly: boolean) => {
+    once.current = !monthly
+    g.setMonthly(monthly)
+  }
+  const openList = () => {
+    setChoosing(true)
+    // Once the list is on screen, move to the selected option, so keyboard and screen reader carry on from there.
+    requestAnimationFrame(() => list.current?.querySelector<HTMLInputElement>('input:checked')?.focus())
+  }
+
+  // Ten digits at most, so the largest amount (Rp 9.999.999.999) still fits the field.
+  const setDigits = (v: string) => g.setAmount(parseInt(v.replace(/\D/g, '').replace(/^0+/, '').slice(0, 10), 10) || 0)
+
+  const onAmount = (e: ChangeEvent<HTMLInputElement>) => {
+    const el = e.target
+    const at = el.selectionStart ?? el.value.length
+    let left = el.value.slice(0, at).replace(/\D/g, '')
+    let right = el.value.slice(at).replace(/\D/g, '')
+    // Backspace or Delete on a thousands separator removes no digit: take the digit next to it instead.
+    if (left + right === String(g.amount)) {
+      const kind = (e.nativeEvent as InputEvent).inputType
+      if (kind === 'deleteContentBackward') left = left.slice(0, -1)
+      if (kind === 'deleteContentForward') right = right.slice(1)
+    }
+    setDigits(left + right)
+    // Re-formatting sends the caret to the end. Put it back, counted in digits to its right because separators move.
+    if (right) {
+      requestAnimationFrame(() => {
+        if (document.activeElement !== el) return
+        let i = el.value.length
+        for (let n = right.length; n > 0 && i > 0; i--) if (/\d/.test(el.value[i - 1])) n--
+        el.setSelectionRange(i, i)
+      })
+    }
+  }
+  // A pasted "1.500.000,00" or "250,000.00 IDR" must not turn its cents into two more digits.
+  // Cents are one or two digits after a dot or comma; a thousands group always has three.
+  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault()
+    setDigits(e.clipboardData.getData('text').replace(/[.,]\d{1,2}(?!\d)/, ''))
+  }
+  // Step 1's amount field and the one step 3 shows while the amount is missing are the same field twice.
+  const amountInput = {
+    inputMode: 'numeric' as const,
+    autoComplete: 'off',
+    placeholder: '0',
+    value: raw,
+    onChange: onAmount,
+    onPaste,
+    className: 'font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.75rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:text-muted-foreground/50 max-[339px]:text-[1.375rem]',
   }
 
   const copy = async (what: 'acct' | 'amt', text: string) => {
+    let ok = false
     try {
       await navigator.clipboard.writeText(text)
-      setCopyFail('')
-      setCopied(what)
-      clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => setCopied(''), 2200)
+      ok = true
     } catch {
-      setCopied('')
-      setCopyFail(f.copyFail + ' ' + text)
+      // Inside an embedding frame the Clipboard API is blocked, but the old copy command still works there.
+      const prev = document.activeElement as HTMLElement | null
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.readOnly = true
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+      document.body.append(ta)
+      ta.select()
+      try {
+        ok = document.execCommand('copy')
+      } catch {
+        // Leave ok false: the line below the buttons then asks the donor to copy by hand.
+      }
+      ta.remove()
+      prev?.focus()
     }
+    clearTimeout(timer.current)
+    setCopied(ok ? what : '')
+    setCopyFail(ok ? '' : what)
+    if (ok) timer.current = window.setTimeout(() => setCopied(''), 2200)
   }
 
   const onSend = (e: MouseEvent<HTMLAnchorElement>) => {
-    // "I have transferred" without an amount would send a broken sentence: ask for the amount first.
+    // "I have transferred" needs the amount. Ask for it right here instead of sending half a sentence.
     if (g.paid && !g.amount) {
       e.preventDefault()
       setNeedAmount(true)
-      const el = document.getElementById('amount')
-      el?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-      el?.focus({ preventScroll: true })
+      document.getElementById('amountPaid')?.focus()
       return
     }
-    setSent(true)
+    markSent(msg.text)
   }
-
-  const kakak = g.purpose === 'kakakasuh'
-  const current = b.purposes[g.purpose]
-  const preset = (p: number) => (p >= 1e6 ? fmt(p / 1e6, lang) + (lang === 'en' ? 'm' : ' jt') : fmt(p / 1000, lang) + (lang === 'en' ? 'k' : ' rb'))
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-16 lg:grid-cols-12">
       {/* ---------- 1 · choose ---------- */}
-      <section aria-labelledby={uid + 's1'} className="grid content-start gap-9 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
-        <StepHead n={1} title={b.s1} id={uid + 's1'} />
+      {/* Sticky only on screens tall enough to show the whole column; on shorter ones it scrolls with the page. */}
+      <section aria-labelledby="langkah-1" className="grid content-start gap-9 lg:col-span-5 lg:self-start lg:[@media(min-height:56rem)]:sticky lg:[@media(min-height:56rem)]:top-24">
+        <StepHead n={1} step={b.step} title={b.s1} id="langkah-1" />
 
         <Group label={f.purpose}>
           {!choosing && (
@@ -109,7 +184,7 @@ export function GiveFlow() {
             </div>
           )}
           {choosing && (
-            <fieldset className="grid">
+            <fieldset ref={list} className="grid">
               <legend className="sr-only">{f.purpose}</legend>
               {PURPOSE_KEYS.map((k) => (
                 <label key={k} className="flex min-h-14 cursor-pointer items-start gap-4 border-t border-border py-3.5 last:border-b">
@@ -122,63 +197,54 @@ export function GiveFlow() {
               ))}
             </fieldset>
           )}
-          <button type="button" id="ganti-tujuan" className="tlink min-h-11 justify-self-start text-[0.9375rem]" aria-expanded={choosing} onClick={() => setChoosing((v) => !v)}>
+          <button type="button" id="ganti-tujuan" className="tlink min-h-11 justify-self-start text-[0.9375rem]" aria-expanded={choosing} onClick={() => (choosing ? setChoosing(false) : openList())}>
             {choosing ? b.done : b.change}
           </button>
         </Group>
 
-        <Group label={f.freq}>
-          {kakak ? (
-            <div className="grid gap-1.5">
-              <p className="text-[1.3125rem] leading-snug">{f.monthly}</p>
-              <p className="small">
-                {b.kakakFreqA}
-                <button type="button" className="tlink text-foreground" onClick={() => { setChoosing(true); document.getElementById('ganti-tujuan')?.focus() }}>
-                  {b.kakakFreqLink}
-                </button>
-                .
-              </p>
-            </div>
-          ) : (
+        {/* Kakak Asuh is always monthly, so there is nothing to choose: its one line sits under the amount instead. */}
+        {!kakak && (
+          <Group label={f.freq}>
             <div className="seg" role="radiogroup" aria-label={f.freq}>
               <label>
-                <input type="radio" name={uid + 'freq'} className="sr-only" checked={g.monthly} onChange={() => g.setMonthly(true)} />
+                <input type="radio" name={uid + 'freq'} className="sr-only" checked={g.monthly} onChange={() => setFreq(true)} />
                 {f.monthly}
               </label>
               <label>
-                <input type="radio" name={uid + 'freq'} className="sr-only" checked={!g.monthly} onChange={() => g.setMonthly(false)} />
+                <input type="radio" name={uid + 'freq'} className="sr-only" checked={!g.monthly} onChange={() => setFreq(false)} />
                 {f.once}
               </label>
             </div>
-          )}
-        </Group>
+            {g.monthly && <p className="small">{b.monthlyNote}</p>}
+          </Group>
+        )}
 
         <Group label={f.amount} htmlFor="amount">
           <div className="money">
             <span className="text-lg text-muted-foreground" aria-hidden>Rp</span>
-            <input
-              id="amount"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="0"
-              value={raw}
-              onChange={(e) => onAmount(e.target.value)}
-              aria-describedby={`${uid}words ${uid}hint`}
-              aria-invalid={needAmount || undefined}
-              className="font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.75rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:text-muted-foreground/50"
-            />
+            <input id="amount" {...amountInput} aria-describedby={`${uid}words ${uid}hint`} />
             {g.monthly && <span className="text-[0.9375rem] whitespace-nowrap text-muted-foreground">{b.perMonth}</span>}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap">
             {f.presets.map((p) => (
-              <button key={p} type="button" className="chip" aria-pressed={g.amount === p} aria-label={'Rp ' + fmt(p, lang)} onClick={() => g.setAmount(p)}>
+              <button key={p} type="button" className="chip max-sm:px-0" aria-pressed={g.amount === p} aria-label={`${preset(p)}, Rp ${fmt(p, lang)}`} onClick={() => g.setAmount(p)}>
                 {preset(p)}
               </button>
             ))}
           </div>
-          <p id={uid + 'words'} aria-live="polite" className={cn('small', !g.words && 'hidden')}>{g.words}</p>
-          {needAmount && <p role="alert" className="border-l-2 border-primary pl-3 text-[0.9375rem]">{b.needAmount}</p>}
-          <p id={uid + 'hint'} className="small">{b.amountHint}</p>
+          {/* Always on the page, with its line kept free, so the amount in words is read out and nothing below jumps. */}
+          <p id={uid + 'words'} aria-live="polite" className="small min-h-[1.45rem]">{g.words}</p>
+          {/* "May be left empty" would contradict step 3 while it is asking for the amount. */}
+          {!needAmount && <p id={uid + 'hint'} className="small">{b.amountHint}</p>}
+          {kakak && (
+            <p className="small">
+              {b.kakakMonthly} {b.monthlyNote} {b.kakakFreqA}
+              <button type="button" className="tlink -my-3 py-3 text-foreground" onClick={() => { setFreq(false); g.setPurpose('umum'); openList() }}>
+                {b.kakakFreqLink}
+              </button>
+              .
+            </p>
+          )}
         </Group>
 
         <Group label={f.name} htmlFor="donorName">
@@ -189,13 +255,21 @@ export function GiveFlow() {
       <div className="grid content-start gap-16 lg:col-span-6 lg:col-start-7">
         {/* ---------- 2 · transfer ---------- */}
         <section aria-labelledby="transfer" className="grid content-start gap-7">
-          <StepHead n={2} title={b.s2} id="transfer" />
+          <StepHead n={2} step={b.step} title={b.s2} id="transfer" />
 
           <div className="grid gap-2">
             <p className="label">Bank Mandiri · {b.acct}</p>
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <p className="font-display text-[clamp(1.5rem,6.6vw,2.25rem)] leading-tight font-light tracking-[0.01em] tabular-nums" aria-label={ACCOUNT.split('').join(' ')}>{ACCOUNT}</p>
-              <button type="button" className="tlink min-h-11 text-[0.9375rem]" onClick={() => copy('acct', ACCOUNT)}>
+              {/* Grouped 4-4-5 with margins, not spaces, so selecting it copies the plain digits. Screen readers get one digit at a time. */}
+              <p className="font-display text-[clamp(1.5rem,6.6vw,2.25rem)] leading-tight font-light tracking-[0.01em] tabular-nums">
+                <span aria-hidden>
+                  {[ACCOUNT.slice(0, 4), ACCOUNT.slice(4, 8), ACCOUNT.slice(8)].map((s, i) => (
+                    <span key={i} className={i < 2 ? 'mr-[0.3em]' : undefined}>{s}</span>
+                  ))}
+                </span>
+                <span className="sr-only select-none">{ACCOUNT.split('').join(' ')}</span>
+              </p>
+              <button type="button" className="chip" onClick={() => copy('acct', ACCOUNT)}>
                 {copied === 'acct' ? b.copied : f.copyAcct}
               </button>
             </div>
@@ -204,11 +278,11 @@ export function GiveFlow() {
           <div className="grid gap-1.5">
             <p className="label">{b.holderLabel}</p>
             <p className="leading-snug font-medium">{b.holder}</p>
-            <p className="small">{t.footer.legal}</p>
+            <p className="small">{t.legal.rows[2].join(': ')} · {t.legal.rows[3].join(' ')}</p>
             <p className="small">{b.relation}</p>
           </div>
 
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-border pt-5">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-border pt-5">
             <div className="grid gap-1.5">
               <p className="label">{f.slipAmt}</p>
               <p className="font-display text-[1.5rem] leading-tight font-light">
@@ -216,20 +290,21 @@ export function GiveFlow() {
               </p>
             </div>
             {g.amount > 0 && (
-              <button type="button" className="tlink min-h-11 text-[0.9375rem]" onClick={() => copy('amt', String(g.amount))}>
+              <button type="button" className="chip" onClick={() => copy('amt', String(g.amount))}>
                 {copied === 'amt' ? b.copied : f.copyAmt}
               </button>
             )}
           </div>
           <p role="status" className="sr-only">{copied === 'acct' ? f.copiedAcct : copied === 'amt' ? f.copiedAmt : ''}</p>
-          {copyFail && <p role="alert" className="small">{copyFail}</p>}
+          {copyFail && (copyFail === 'acct' || g.amount > 0) && <p role="alert" className="small">{f.copyFail} {copyFail === 'acct' ? ACCOUNT : g.amount}</p>}
 
-          <p className="border-l-2 border-primary pl-4 leading-normal font-medium">{b.warn}</p>
+          <p className="border-l-2 border-primary pl-4 leading-normal font-medium text-balance">{b.warn}</p>
+          <p className="small">{b.abroad}</p>
         </section>
 
         {/* ---------- 3 · tell us ---------- */}
         <section aria-labelledby={uid + 's3'} className="grid content-start gap-7">
-          <StepHead n={3} title={b.s3} id={uid + 's3'} />
+          <StepHead n={3} step={b.step} title={b.s3} id={uid + 's3'} />
 
           <fieldset className="grid">
             <legend className="sr-only">{b.paidLegend}</legend>
@@ -238,22 +313,42 @@ export function GiveFlow() {
               {b.paidYes}
             </label>
             <label className="flex min-h-14 cursor-pointer items-center gap-4 border-b border-border py-3">
-              <input type="radio" name={uid + 'paid'} className="dot" checked={!g.paid} onChange={() => { g.setPaid(false); setNeedAmount(false) }} />
+              <input type="radio" name={uid + 'paid'} className="dot" checked={!g.paid} onChange={() => { g.setPaid(false); setNeedAmount(false); setAskHere(false) }} />
               {b.paidNo}
             </label>
           </fieldset>
 
-          <div className="grid gap-3">
-            <p className="label" id={uid + 'pv'}>{f.preview}</p>
-            <p aria-labelledby={uid + 'pv'} className="border-l border-border pl-4 text-[1.0625rem] leading-relaxed whitespace-pre-wrap">{g.message}</p>
-          </div>
+          {/* A transfer is reported but the amount is unknown: ask here, not back up in step 1. */}
+          {g.paid && (askHere || !g.amount) && (
+            <Group label={b.paidAmount} htmlFor="amountPaid">
+              <div className="money">
+                <span className="text-lg text-muted-foreground" aria-hidden>Rp</span>
+                <input id="amountPaid" {...amountInput} onFocus={() => setAskHere(true)} aria-describedby={needAmount ? uid + 'err' : undefined} aria-invalid={needAmount || undefined} />
+              </div>
+              {needAmount && <p id={uid + 'err'} role="alert" className="border-l-2 border-primary pl-3 text-[0.9375rem]">{b.needAmount}</p>}
+            </Group>
+          )}
+
+          {/* No preview of "I have transferred" until it can name the amount. */}
+          {(!g.paid || g.amount > 0) && (
+            <div className="grid gap-3">
+              <p className="label" id={uid + 'pv'}>{f.preview}</p>
+              <p aria-labelledby={uid + 'pv'} className="border-l border-border pl-4 text-[1.0625rem] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+            </div>
+          )}
 
           <div className="grid gap-4">
-            <a href={g.waHref} target="_blank" rel="noopener" className="wa-btn" onClick={onSend}>
-              <WhatsAppGlyph /> {g.paid ? b.btnPaid : b.btnAsk}
-            </a>
-            <p role="status" className={cn('border-l-2 border-[var(--wa)] pl-4 text-[0.9375rem] leading-normal', !sent && 'hidden')}>{sent ? b.sent : ''}</p>
-            <p className="small">{f.st3p}</p>
+            <div>
+              {/* A middle click opens the link too, so it goes through the same check. */}
+              <a href={msg.href} target="_blank" rel="noopener" className="wa-btn" onClick={onSend} onAuxClick={(e) => e.button === 1 && onSend(e)}>
+                <WhatsAppGlyph /> {g.paid ? b.btnPaid : b.btnAsk}
+              </a>
+              {/* The status line is always on the page, so screen readers announce the note when it appears. */}
+              <p role="status">
+                {sent && <span className="mt-4 block border-l-2 border-[var(--wa)] pl-4 text-[0.9375rem] leading-normal">{b.sent}</span>}
+              </p>
+            </div>
+            {!sent && <p className="small">{f.st3p}</p>}
             <p className="small">
               {b.contact} WhatsApp <span className="whitespace-nowrap text-foreground">{WA_DISPLAY}</span> ·{' '}
               <a className="tlink text-foreground" href={'mailto:' + EMAIL}>{EMAIL}</a>
@@ -310,7 +405,7 @@ export function Trust() {
             {shown.map(([k, v]) => (
               <div key={k} className="grid gap-x-6 gap-y-1 border-t border-border py-4 sm:grid-cols-[14rem_1fr]">
                 <dt className="small">{k}</dt>
-                <dd className="break-words">{v}</dd>
+                <dd className="break-words text-balance">{lang === 'en' ? v.replace(' a.n. ', ', in the name of ') : v}</dd>
               </div>
             ))}
           </dl>

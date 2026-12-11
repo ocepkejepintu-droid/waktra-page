@@ -39,19 +39,24 @@ const inOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2,
  * five columns of light (the five notes) → one wave (one voice) → one flat five-colour line,
  * which lands exactly on the rule that opens the next section.
  * `morph` drives columns → wave, `settle` drives wave → line.
+ * `calm` holds the columns still from the start, without the idle breathing.
  */
-export function StageField({ morph, settle, reduce }: { morph: MotionValue<number>; settle: MotionValue<number>; reduce: boolean }) {
+export function StageField({ morph, settle, reduce, calm = false }: { morph: MotionValue<number>; settle: MotionValue<number>; reduce: boolean; calm?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  // Read through a ref so that changing `calm` does not rebuild the field and replay the rise.
+  const still = useRef(calm)
+  useEffect(() => { still.current = calm }, [calm])
 
   useEffect(() => {
     const canvas = ref.current!
-    const ctx = canvas.getContext('2d')!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
     let w = 0, h = 0, dpr = 1, g: Geom
     let ps: P[] = []
     let raf = 0
     let visible = true
     let t0 = -1
-    let frames = 0, last = 0, spent = 0, thinned = false
+    let frames = 0, last = 0, slow = 0, thinned = false
     const fine = matchMedia('(pointer: fine)').matches
     const mouse = { x: -9999, y: -9999 }
 
@@ -83,19 +88,23 @@ export function StageField({ morph, settle, reduce }: { morph: MotionValue<numbe
       const e2 = reduce ? 0 : inOut(clamp01(settle.get()))
       // First moment: the lights rise from the floor.
       const rise = reduce ? 1 : 1 - Math.pow(1 - clamp01((t - t0) / 1300), 3)
+      // The breathing fades out within 4.5s of load. After that nothing moves on its own:
+      // only scrolling and the pointer move the lights (WCAG 2.2.2).
+      const breathe = reduce || still.current ? 0 : clamp01(1 - (t - t0 - 1300) / 3200)
       ctx.clearRect(0, 0, w, h)
       ctx.globalAlpha = reduce ? 1 : clamp01((t - t0) / 450)
       const buckets: number[][] = [[], [], [], [], []]
       const time = t / 1000
+      const phase = morph.get() * 6 + settle.get() * 2 // the wave travels with the scroll, not with the clock
       const span = g.right - g.left
       const repel = fine && e2 < 0.5
       for (const q of ps) {
         // Formation A: five columns, each level breathing on its own rhythm.
-        const level = BAR_H[q.c] * (0.92 + 0.08 * Math.sin(time * (1.1 + q.c * 0.23) + q.c * 1.7)) * rise
+        const level = BAR_H[q.c] * (0.92 + 0.08 * breathe * Math.sin(time * (1.1 + q.c * 0.23) + q.c * 1.7)) * rise
         const tyA = g.base - q.ay * g.maxH * level
         // Formation B: one wave made from all five voices.
         const xn = (q.bx - g.left) / span
-        const tyB = g.waveY + Math.sin(xn * 7 + time * 1.2 + q.c * 0.6) * g.amp * (0.3 + 0.7 * Math.sin(xn * Math.PI)) + Math.sin(q.seed + time * 2) * 1.4
+        const tyB = g.waveY + Math.sin(xn * 7 + phase * 1.2 + q.c * 0.6) * g.amp * (0.3 + 0.7 * Math.sin(xn * Math.PI)) + Math.sin(q.seed + phase * 2) * 1.4
         let tx = q.ax + (q.bx - q.ax) * e1
         let ty = tyA + (tyB - tyA) * e1
         // Formation C: the wave comes to rest as one line.
@@ -134,11 +143,12 @@ export function StageField({ morph, settle, reduce }: { morph: MotionValue<numbe
 
     const loop = (t: number) => {
       draw(t)
-      // Slow device: if the first second runs under ~40fps, keep every other particle.
-      if (!thinned && frames < 60) {
-        if (last) spent += t - last
+      // Slow device: once the lights have risen, sample 60 frames. If more than half of them
+      // took over 24ms (under ~40fps), keep every other particle. Load jank is not sampled.
+      if (!thinned && frames < 60 && t - t0 > 1500) {
+        if (last && t - last > 24) slow++
         last = t
-        if (++frames === 60 && spent / 59 > 24) {
+        if (++frames === 60 && slow > 30) {
           thinned = true
           ps = ps.filter((_, k) => k % 10 < 5)
         }
@@ -154,16 +164,21 @@ export function StageField({ morph, settle, reduce }: { morph: MotionValue<numbe
     build()
     start()
 
-    const ro = new ResizeObserver(() => { build(); if (reduce) draw(0) })
+    // Resizing clears the canvas, so repaint in the same frame.
+    const ro = new ResizeObserver(() => { build(); draw(reduce ? 0 : performance.now()) })
     ro.observe(canvas)
-    const io = new IntersectionObserver(([en]) => {
-      visible = en.isIntersecting && !document.hidden
-      if (visible) start()
-    })
+    // Run only while the canvas is on screen and the tab is showing; restart only on a change to visible.
+    let onScreen = true
+    const sync = () => {
+      const was = visible
+      visible = onScreen && !document.hidden
+      if (visible && !was) start()
+    }
+    const io = new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; sync() })
     io.observe(canvas)
-    const onVis = () => { visible = !document.hidden; if (visible) start() }
-    document.addEventListener('visibilitychange', onVis)
+    document.addEventListener('visibilitychange', sync)
     const onMove = (ev: PointerEvent) => {
+      if (!visible) return
       const r = canvas.getBoundingClientRect()
       mouse.x = ev.clientX - r.left; mouse.y = ev.clientY - r.top
     }
@@ -176,7 +191,7 @@ export function StageField({ morph, settle, reduce }: { morph: MotionValue<numbe
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect(); io.disconnect()
-      document.removeEventListener('visibilitychange', onVis)
+      document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('pointerleave', onLeave)
     }
