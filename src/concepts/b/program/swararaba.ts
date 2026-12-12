@@ -2,6 +2,7 @@
 //
 // Aturan isi (dari Ibu Wahyu):
 // - Urutan alat (Ibu, Dec 12): buku audio dulu, dipakai bersamaan dengan buku raba; lalu papan peraga logam, keping notasi 3D.
+// - Jadwal pelatihan tidak disebutkan (Ibu, Dec 12): pelatihan rutin sesuai kebutuhan dan permintaan, waktunya belum ditetapkan.
 // - Papan disebut "papan peraga logam", bukan papan magnetik; yang bermagnet adalah keping 3D.
 // - Guru musik tunanetra adalah guru Sanggar Sunar Sanggita (didirikan Pak Wiguna), bukan di bawah Lima Nada;
 //   kolaborasinya untuk pelatihan.
@@ -53,12 +54,12 @@ export const SWARARABA: ProgramCopy = {
         ],
       },
       {
-        kind: 'steps', ground: 'night', label: 'Pelatihan', title: 'Pelatihan dalam dua tahap.',
-        steps: [
-          { when: 'Desember 2026', t: 'Tahap 1', p: 'Pelatihan membaca notasi balok dan notasi angka bagi guru musik tunanetra Sanggar Sunar Sanggita.' },
-          { when: 'Mulai Juli 2027', t: 'Tahap 2', p: 'Terbuka untuk umum secara daring, dari Bali hingga tingkat nasional, dan tidak hanya bagi tunanetra. Makin banyak orang yang memahami Swararaba, makin banyak yang bisa mendampingi pelajar tunanetra.' },
+        kind: 'text', ground: 'night', label: 'Pelatihan', title: 'Pelatihan sesuai kebutuhan.',
+        paras: [
+          'Pelatihan Swararaba dilakukan secara rutin, sesuai kebutuhan dan permintaan, sehingga waktunya belum ditetapkan.',
+          'Pelatihan membaca notasi balok dan notasi angka diberikan kepada guru musik tunanetra Sanggar Sunar Sanggita. Ke depan, pelatihan juga akan terbuka untuk umum secara daring, dan tidak hanya bagi tunanetra. Makin banyak orang yang memahami Swararaba, makin banyak yang bisa mendampingi pelajar tunanetra.',
+          'Swararaba juga sedang diteliti di tingkat doktoral di Institut Seni Indonesia (ISI) Bali.',
         ],
-        foot: 'Swararaba juga sedang diteliti di tingkat doktoral di Institut Seni Indonesia (ISI) Bali.',
       },
       {
         kind: 'photos', ground: 'day', label: 'Dokumentasi', empty: 'Ruang foto',
@@ -117,12 +118,12 @@ export const SWARARABA: ProgramCopy = {
         ],
       },
       {
-        kind: 'steps', ground: 'night', label: 'Training', title: 'Training in two stages.',
-        steps: [
-          { when: 'December 2026', t: 'Stage 1', p: 'Training in reading staff notation and number notation for the blind music teachers of Sanggar Sunar Sanggita.' },
-          { when: 'From July 2027', t: 'Stage 2', p: 'Open to the public online, across Bali and nationally, and not only for blind people. The more people understand Swararaba, the more people can support blind learners.' },
+        kind: 'text', ground: 'night', label: 'Training', title: 'Training when it is needed.',
+        paras: [
+          'Swararaba training is held regularly, according to need and request, so no dates are set yet.',
+          'Training in reading staff notation and number notation is given to the blind music teachers of Sanggar Sunar Sanggita. Later, training will also be open to the public online, and not only for blind people. The more people understand Swararaba, the more people can support blind learners.',
+          'Swararaba is also being studied at doctoral level at the Indonesian Institute of the Arts (ISI) Bali.',
         ],
-        foot: 'Swararaba is also being studied at doctoral level at the Indonesian Institute of the Arts (ISI) Bali.',
       },
       {
         kind: 'photos', ground: 'day', label: 'Documentation', empty: 'Photo space',
