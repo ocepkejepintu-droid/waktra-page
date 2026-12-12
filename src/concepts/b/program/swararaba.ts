@@ -58,7 +58,7 @@ export const SWARARABA: ProgramCopy = {
         paras: [
           'Pelatihan Swararaba dilakukan secara rutin, sesuai kebutuhan dan permintaan, sehingga waktunya belum ditetapkan.',
           'Pelatihan membaca notasi balok dan notasi angka diberikan kepada guru musik tunanetra Sanggar Sunar Sanggita. Ke depan, pelatihan juga akan terbuka untuk umum secara daring, dan tidak hanya bagi tunanetra. Makin banyak orang yang memahami Swararaba, makin banyak yang bisa mendampingi pelajar tunanetra.',
-          'Swararaba juga sedang diteliti di tingkat doktoral di Institut Seni Indonesia (ISI) Bali.',
+          'Swararaba juga menjadi bagian dari riset doktoral di Institut Seni Indonesia (ISI) Bali.',
         ],
       },
       {
@@ -122,7 +122,7 @@ export const SWARARABA: ProgramCopy = {
         paras: [
           'Swararaba training is held regularly, according to need and request, so no dates are set yet.',
           'Training in reading staff notation and number notation is given to the blind music teachers of Sanggar Sunar Sanggita. Later, training will also be open to the public online, and not only for blind people. The more people understand Swararaba, the more people can support blind learners.',
-          'Swararaba is also being studied at doctoral level at the Indonesian Institute of the Arts (ISI) Bali.',
+          'Swararaba is also part of doctoral research at the Indonesian Institute of the Arts (ISI) Bali.',
         ],
       },
       {
