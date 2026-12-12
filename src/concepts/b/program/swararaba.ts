@@ -2,7 +2,7 @@
 //
 // Aturan isi (dari Ibu Wahyu):
 // - Papan disebut "papan peraga logam", bukan papan magnetik; yang bermagnet adalah keping 3D.
-// - Guru musik tunanetra adalah guru Sanggar Senar Sanggita (didirikan Pak Wiguna), bukan di bawah Lima Nada;
+// - Guru musik tunanetra adalah guru Sanggar Sunar Sanggita (didirikan Pak Wiguna), bukan di bawah Lima Nada;
 //   kolaborasinya untuk pelatihan.
 // - Swararaba adalah satu alternatif akses notasi balok bagi tunanetra, menghargai cara sebelumnya
 //   (Braille, audio). Jangan membandingkan atau merendahkan lembaga lain.
@@ -47,14 +47,14 @@ export const SWARARABA: ProgramCopy = {
       {
         kind: 'text', ground: 'night', label: 'Awal mula dan kolaborasi', title: 'Berawal dari permintaan para guru.',
         paras: [
-          'Pak Wiguna, pendiri Sanggar Senar Sanggita, meminta Ibu Wahyu mengajarkan notasi balok kepada dirinya dan para guru di sanggarnya. Para guru tunanetra itu mengajar murid-murid yang dapat melihat, sehingga mereka perlu membaca notasi yang sama.',
-          'Para guru musik tunanetra tersebut adalah guru di Sanggar Senar Sanggita. Lima Nada bekerja sama dengan sanggar ini untuk pelatihan Swararaba.',
+          'Pak Wiguna, pendiri Sanggar Sunar Sanggita, meminta Ibu Wahyu mengajarkan notasi balok kepada dirinya dan para guru di sanggarnya. Para guru tunanetra itu mengajar murid-murid yang dapat melihat, sehingga mereka perlu membaca notasi yang sama.',
+          'Para guru musik tunanetra tersebut adalah guru di Sanggar Sunar Sanggita. Lima Nada bekerja sama dengan sanggar ini untuk pelatihan Swararaba.',
         ],
       },
       {
         kind: 'steps', ground: 'night', label: 'Pelatihan', title: 'Pelatihan dalam dua tahap.',
         steps: [
-          { when: 'Desember 2026', t: 'Tahap 1', p: 'Pelatihan membaca notasi balok dan notasi angka bagi guru musik tunanetra Sanggar Senar Sanggita.' },
+          { when: 'Desember 2026', t: 'Tahap 1', p: 'Pelatihan membaca notasi balok dan notasi angka bagi guru musik tunanetra Sanggar Sunar Sanggita.' },
           { when: 'Mulai Juli 2027', t: 'Tahap 2', p: 'Terbuka untuk umum secara daring, dari Bali hingga tingkat nasional, dan tidak hanya bagi tunanetra. Makin banyak orang yang memahami Swararaba, makin banyak yang bisa mendampingi pelajar tunanetra.' },
         ],
         foot: 'Swararaba juga sedang diteliti di tingkat doktoral di Institut Seni Indonesia (ISI) Bali.',
@@ -111,14 +111,14 @@ export const SWARARABA: ProgramCopy = {
       {
         kind: 'text', ground: 'night', label: 'Beginnings and collaboration', title: 'It began with a request from teachers.',
         paras: [
-          'Pak Wiguna, founder of Sanggar Senar Sanggita, asked Ibu Wahyu to teach staff notation to him and to the teachers at his studio. These blind teachers teach sighted students, so they need to read the same notation.',
-          'The blind music teachers are teachers at Sanggar Senar Sanggita. Lima Nada works with the studio on Swararaba training.',
+          'Pak Wiguna, founder of Sanggar Sunar Sanggita, asked Ibu Wahyu to teach staff notation to him and to the teachers at his studio. These blind teachers teach sighted students, so they need to read the same notation.',
+          'The blind music teachers are teachers at Sanggar Sunar Sanggita. Lima Nada works with the studio on Swararaba training.',
         ],
       },
       {
         kind: 'steps', ground: 'night', label: 'Training', title: 'Training in two stages.',
         steps: [
-          { when: 'December 2026', t: 'Stage 1', p: 'Training in reading staff notation and number notation for the blind music teachers of Sanggar Senar Sanggita.' },
+          { when: 'December 2026', t: 'Stage 1', p: 'Training in reading staff notation and number notation for the blind music teachers of Sanggar Sunar Sanggita.' },
           { when: 'From July 2027', t: 'Stage 2', p: 'Open to the public online, across Bali and nationally, and not only for blind people. The more people understand Swararaba, the more people can support blind learners.' },
         ],
         foot: 'Swararaba is also being studied at doctoral level at the Indonesian Institute of the Arts (ISI) Bali.',
