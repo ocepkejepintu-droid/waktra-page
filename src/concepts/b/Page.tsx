@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { animate, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import './theme.css'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { EMAIL, INSTAGRAM, NOTES, WA_DISPLAY, WA_NUMBER, type PurposeKey } from '@/content'
@@ -365,7 +365,11 @@ function Stage() {
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const reduce = !!useReducedMotion() || short || tight
+  // Two separate choices. `still`: the visitor asked their system for less motion, so nothing moves.
+  // `reduce`: the screen is too short to pin the stage, so it scrolls like any section. The lights still rise and breathe.
+  const still = !!useReducedMotion()
+  const reduce = still || short || tight
+  const rest = useMotionValue(0)
   const section = useRef<HTMLElement>(null)
   const [stickyRef, { w, h }] = useSize<HTMLDivElement>()
   const { scrollYProgress: p } = useScroll({ target: section, offset: ['start start', 'end end'] })
@@ -414,7 +418,7 @@ function Stage() {
               })}
             </motion.div>
           )}
-          <StageField morph={morph} settle={settle} reduce={reduce} />
+          <StageField morph={reduce ? rest : morph} settle={reduce ? rest : settle} reduce={still} />
           {/* Without the pin there is no line at the stage's edge, so let the floor light fade out instead. */}
           {reduce && <div className="ground night pointer-events-none absolute inset-x-0 bottom-0 h-[5%] [mask-image:linear-gradient(to_top,#000,transparent)] min-[900px]:h-[18%]" aria-hidden />}
 
