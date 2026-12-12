@@ -131,7 +131,7 @@ export function GiveFlow() {
     value: raw,
     onChange: onAmount,
     onPaste,
-    className: 'font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.75rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:text-muted-foreground/50 max-[339px]:text-[1.375rem]',
+    className: 'font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.75rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:font-sans placeholder:font-normal placeholder:text-muted-foreground/80 max-[339px]:text-[1.375rem]',
   }
 
   const copy = async (what: 'acct' | 'amt', text: string) => {
@@ -177,7 +177,7 @@ export function GiveFlow() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-16 lg:grid-cols-12">
       {/* ---------- 1 · choose ---------- */}
       {/* Sticky only on screens tall enough to show the whole column; on shorter ones it scrolls with the page. */}
-      <section aria-labelledby="langkah-1" className="grid content-start gap-9 lg:col-span-5 lg:self-start lg:[@media(min-height:56rem)]:sticky lg:[@media(min-height:56rem)]:top-24">
+      <section aria-labelledby="langkah-1" className="grid content-start gap-9 lg:col-span-5 lg:self-start">
         <StepHead n={1} step={b.step} title={b.s1} id="langkah-1" />
 
         <Group label={f.purpose}>
@@ -308,11 +308,14 @@ export function GiveFlow() {
           <p className="border-l-2 border-[var(--mark)] pl-4 leading-normal font-medium text-balance">{b.warn}</p>
           <p className="small">{b.abroad}</p>
         </section>
+      </div>
 
-        {/* ---------- 3 · tell us ---------- */}
-        <section aria-labelledby={uid + 's3'} className="grid content-start gap-7">
-          <StepHead n={3} step={b.step} title={b.s3} id={uid + 's3'} />
+      {/* ---------- 3 · tell us ---------- */}
+      {/* On wide screens it runs under both columns, so neither column is left half empty. */}
+      <section aria-labelledby={uid + 's3'} className="grid content-start gap-x-10 gap-y-7 border-border lg:col-span-12 lg:grid-cols-12 lg:border-t lg:pt-14">
+        <div className="lg:col-span-12"><StepHead n={3} step={b.step} title={b.s3} id={uid + 's3'} /></div>
 
+        <div className="grid content-start gap-7 lg:col-span-5">
           <fieldset className="grid">
             <legend className="sr-only">{b.paidLegend}</legend>
             <label className="flex min-h-14 cursor-pointer items-center gap-4 border-b border-border py-3">
@@ -335,7 +338,9 @@ export function GiveFlow() {
               {needAmount && <p id={uid + 'err'} role="alert" className="border-l-2 border-[var(--mark)] pl-3 text-[0.9375rem]">{b.needAmount}</p>}
             </Group>
           )}
+        </div>
 
+        <div className="grid content-start gap-7 lg:col-span-6 lg:col-start-7">
           {/* No preview of "I have transferred" until it can name the amount. */}
           {(!g.paid || g.amount > 0) && (
             <div className="grid gap-3">
@@ -361,8 +366,8 @@ export function GiveFlow() {
               <a className="tlink text-foreground" href={'mailto:' + EMAIL}>{EMAIL}</a>
             </p>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   )
 }

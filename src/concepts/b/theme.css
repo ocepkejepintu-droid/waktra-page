@@ -28,6 +28,8 @@
   --selection: #FACC58;
   --selection-ink: #1A1305;
   --wa: #25A85F;
+  /* Print grain for the song covers: dark and light speckle together, so it shows on every cover colour. */
+  --sleeve-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
 }
 :root, .night {
   color-scheme: dark;
@@ -40,7 +42,7 @@
   --secondary: #F3ECE3;
   --secondary-foreground: #120E0C;
   --muted: #1C1613;
-  --muted-foreground: #BDB1A4;
+  --muted-foreground: #CFC4B8;
   --accent: #1C1613;
   --accent-foreground: #F3ECE3;
   --border: rgb(255 236 214 / 0.16);
@@ -62,7 +64,7 @@
   --secondary: #17120F;
   --secondary-foreground: #F4EEE5;
   --muted: #EAE2D6;
-  --muted-foreground: #62584E;
+  --muted-foreground: #564C43;
   --accent: #EAE2D6;
   --accent-foreground: #17120F;
   --border: rgb(23 18 15 / 0.15);
@@ -84,9 +86,11 @@
 .lede { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.5; color: color-mix(in srgb, var(--foreground) 86%, transparent); }
 .small { font-size: 0.9375rem; line-height: 1.55; color: var(--muted-foreground); }
 /* Figures in the evidence: the one place type is allowed to be very large. */
-.figure { font-family: var(--display); font-weight: 200; font-size: clamp(3.25rem, 7vw, 6rem); line-height: 0.95; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.figure { font-family: var(--display); font-weight: 300; font-size: clamp(3rem, 15.4vw, 3.75rem); line-height: 0.95; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+/* Hairline weight only where the figure is large enough to carry it. */
+@media (width >= 40rem) { .figure { font-weight: 200; font-size: clamp(3.75rem, 7vw, 6rem); } }
 
-/* The five notes as one line. It marks the three places where the ground changes. */
+/* The five notes as one line. It marks every place where the ground changes. */
 .fiveline {
   height: 2px;
   background: linear-gradient(90deg, #FACC58 0 20%, #F58A5A 20% 40%, #BB264D 40% 60%, #E6A8CC 60% 80%, #A2D6D8 80% 100%);
@@ -104,6 +108,10 @@
 .pill:hover { background: #FFDA7A; }
 .pill:active { transform: scale(0.98); }
 .pill-sm { min-height: 2.5rem; padding: 0.25rem 1.25rem; font-size: 0.9375rem; }
+/* Amber has almost no edge against paper, so on day the ask is drawn with an ink line around it. */
+.day .pill { box-shadow: inset 0 0 0 1.5px rgb(23 18 15 / 0.62); }
+.pill-float { box-shadow: inset 0 0 0 1px rgb(26 19 5 / 0.1), 0 10px 30px -10px rgb(0 0 0 / 0.6); }
+.day .pill-float { box-shadow: inset 0 0 0 1.5px rgb(23 18 15 / 0.62), 0 12px 28px -12px rgb(23 18 15 / 0.5); }
 
 .tlink { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.4em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 0.2s; }
 .tlink:hover, button:hover > .tlink { text-decoration-color: currentColor; }
@@ -120,7 +128,7 @@
 
 /* Fields are a line, not a box. */
 .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--input); border-radius: 0; padding: 0.625rem 0; font-size: 1.125rem; color: var(--foreground); transition: border-color 0.2s; }
-.field::placeholder { color: color-mix(in srgb, var(--muted-foreground) 70%, transparent); }
+.field::placeholder { color: var(--muted-foreground); opacity: 1; }
 .field:focus { outline: none; border-bottom-color: var(--mark); box-shadow: 0 1px 0 0 var(--mark); }
 .money { display: flex; align-items: baseline; gap: 0.75rem; border-bottom: 1px solid var(--input); transition: border-color 0.2s, box-shadow 0.2s; }
 .money:focus-within { border-bottom-color: var(--mark); box-shadow: 0 1px 0 0 var(--mark); }
@@ -144,8 +152,19 @@
 .seg label:has(:checked) { background: var(--foreground); color: var(--background); }
 .seg label:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
 
-/* The lesson fee as one bar: the family's part, the part a Kakak Asuh takes on, and what is still open. */
+/* The lesson fee as one figure: the family's part, the part a Kakak Asuh takes on, and what is still open. */
 .gap-open { border: 1px dashed color-mix(in srgb, var(--foreground) 45%, transparent); }
+/* On night the Kakak Asuh part is lit like a sixth lamp: a glow around it and a beam rising from it. */
+.night .gap-fill { box-shadow: 0 0 90px -10px rgb(250 204 88 / 0.6); }
+.night .gap-fill::before { content: ''; position: absolute; inset: auto 4% 100% 4%; height: 12rem; pointer-events: none; background: linear-gradient(to top, rgb(250 204 88 / 0.3), transparent); filter: blur(22px); }
+/* The last scene repeats the five lights of the first, standing still. */
+.finale > span { filter: blur(20px); }
+@media (width < 48rem) { .finale { opacity: 0.6; } }
+
+/* Song covers are printed objects: a little grain, a lit top-left edge, a shadow where they touch the ground. */
+.sleeve { position: relative; display: block; overflow: hidden; border-radius: 0.5rem; box-shadow: 0 0 0 1px var(--border), 0 22px 34px -24px rgb(23 18 15 / 0.55); }
+.night .sleeve { box-shadow: 0 0 0 1px var(--border), 0 26px 50px -28px rgb(0 0 0 / 0.9); }
+.sleeve::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: var(--sleeve-grain); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.2), inset -1px -1px 0 rgb(0 0 0 / 0.14); }
 
 /* Stage light: beams behind the five columns, one glow from the floor, one wash from above. */
 .floor { background: radial-gradient(60% 55% at 72% 100%, rgb(250 176 88 / 0.2), transparent 72%), radial-gradient(70% 60% at 82% -10%, rgb(187 38 77 / 0.14), transparent 70%); }
@@ -158,13 +177,14 @@
 }
 
 /* The giving form is the one lit object on the page: a sheet of paper lifted off its ground. */
-.sheet { --background: #FCFAF6; --card: #FCFAF6; background: var(--background); color: var(--foreground); border-radius: 1.75rem; box-shadow: 0 0 0 1px rgb(23 18 15 / 0.06), 0 36px 80px -48px rgb(23 18 15 / 0.45); }
+.sheet { --background: #FCFAF6; --card: #FCFAF6; background: var(--background); color: var(--foreground); border-radius: 1.75rem; box-shadow: 0 0 0 1px rgb(23 18 15 / 0.13), 0 -14px 40px -22px rgb(23 18 15 / 0.24), 0 36px 80px -40px rgb(23 18 15 / 0.5); }
 .night .sheet { box-shadow: 0 0 0 1px rgb(255 236 214 / 0.14), 0 60px 140px -50px rgb(250 176 88 / 0.5); }
 
-/* The header is clear over the pinned stage, then a solid band of the ground beneath it, fading at its lower edge. */
+/* The header is clear over the pinned stage, then a band of the ground beneath it (colour and grain), fading at its lower edge. */
 header { transition: color 0.3s; }
 header::before { content: ''; position: absolute; inset: 0 0 -1.25rem 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.3s;
-  background: linear-gradient(var(--background) 72%, transparent); }
+  background-color: var(--background); background-image: var(--grain);
+  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 header.head-solid::before { opacity: 1; }
 
 /* First moment: the words arrive within half a second, before the lights finish rising. */
@@ -186,7 +206,14 @@ header.head-solid::before { opacity: 1; }
   .dot:checked::before { background: Highlight; forced-color-adjust: none; }
   .chip[aria-pressed='true'], .seg label:has(:checked) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .pill, .wa-btn { border: 1px solid ButtonText; }
-  header.head-solid::before { background: Canvas; }
+  header.head-solid::before { background: Canvas; -webkit-mask-image: none; mask-image: none; }
   .fiveline { forced-color-adjust: none; }
   [data-slot='accordion-trigger']:focus-visible { outline: 3px solid Highlight; }
+}
+
+/* Visitors who ask their system for more contrast get stronger secondary text and real edges on both grounds. */
+@media (prefers-contrast: more) {
+  :root, .night { --muted-foreground: #EDE5DB; --border: rgb(255 236 214 / 0.5); }
+  .day { --muted-foreground: #2B241F; --border: rgb(23 18 15 / 0.5); }
+  .pill, .chip { box-shadow: inset 0 0 0 1.5px currentColor; }
 }

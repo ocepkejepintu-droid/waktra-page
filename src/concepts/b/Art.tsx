@@ -14,7 +14,7 @@ const DARK = 'var(--sleeve-dark)'
 const ring = (n: number, turn = 0) => Array.from({ length: n }, (_, i) => turn + (i / n) * Math.PI * 2)
 
 function Cat({ x, y, r, fill, eye }: { x: number; y: number; r: number; fill: string; eye: string }) {
-  const ear = (s: number) => `M${x + s * r * 0.95} ${y - r * 0.3}L${x + s * r * 0.82} ${y - r * 1.42}L${x + s * r * 0.2} ${y - r * 0.9}Z`
+  const ear = (s: number) => `M${x + s * r * 0.99} ${y - r * 0.13}L${x + s * r * 0.82} ${y - r * 1.42}L${x + s * r * 0.2} ${y - r * 0.9}Z`
   return (
     <g fill={fill}>
       <path d={ear(-1)} />
@@ -115,8 +115,10 @@ const SLEEVES: { ground: string; art: ReactNode }[] = [
 export function Sleeve({ i, className }: { i: number; className?: string }) {
   const s = SLEEVES[i % SLEEVES.length]
   return (
-    <svg viewBox="0 0 100 100" className={className} style={{ background: s.ground }} aria-hidden>
-      {s.art}
-    </svg>
+    <span className={'sleeve ' + (className ?? '')} aria-hidden>
+      <svg viewBox="0 0 100 100" className="block size-full" style={{ background: s.ground }}>
+        {s.art}
+      </svg>
+    </span>
   )
 }

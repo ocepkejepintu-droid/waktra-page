@@ -34,6 +34,7 @@ export default function Page() {
           <Stage />
           <Evidence />
           <KakakAsuh />
+          <Programs />
           <Give />
           <Questions />
         </main>
@@ -47,7 +48,7 @@ export default function Page() {
 /* ---------- grounds ---------- */
 
 type Ground = 'night' | 'day'
-type Zone = 'karya' | 'kakak' | 'dukung' | 'tanya'
+type Zone = 'karya' | 'kakak' | 'program' | 'dukung' | 'tanya'
 
 /* Preview only: ?ground=malam or ?ground=terang puts every section on one ground, to compare with the default rhythm. */
 const MODE = new URLSearchParams(location.search).get('ground')
@@ -304,7 +305,8 @@ function Stage() {
   const introY = useTransform(p, [0.03, 0.2], [0, -24])
   const labelsO = useTransform(p, [0, 0.1], [1, 0])
   const beamsO = useTransform(p, [0.05, 0.3], [1, 0])
-  const floorO = useTransform(p, [0.8, 0.98], [1, 0])
+  // The floor light dims but stays on: paper follows, and the line needs its footlights.
+  const floorO = useTransform(p, [0.8, 0.98], [1, 0.7])
   const quoteO = useTransform(p, [0.28, 0.4], [0, 1])
   const quoteY = useTransform(p, [0.28, 0.4], [20, 0])
   const [quoting, setQuoting] = useState(false)
@@ -358,7 +360,7 @@ function Stage() {
                 <br className="sm:hidden" />
                 {b.hero.kicker[1]}
               </p>
-              <h1 className="display text-[clamp(2.5rem,min(5.2vw,9.5svh),4.75rem)]">
+              <h1 className="display text-[clamp(2.5rem,min(5.2vw,9.5svh),5.5rem)]">
                 {t.hero.titleA}
                 <br />
                 {t.hero.titleB}
@@ -368,7 +370,7 @@ function Stage() {
                 <button type="button" className="pill" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
                 <a href="#karya" className="tlink hidden text-[0.9375rem] sm:inline">{b.hero.link}</a>
               </div>
-              <a href="#transparansi" inert={away} className="text-[0.8125rem] leading-normal text-balance text-muted-foreground transition-colors hover:text-foreground [@media(max-height:799px)]:max-[899px]:hidden">
+              <a href="#transparansi" inert={away} className="text-[0.875rem] leading-normal text-balance text-muted-foreground transition-colors hover:text-foreground [@media(max-height:799px)]:max-[899px]:hidden">
                 {b.hero.trust.split(' · ').flatMap((part, i, all) => [<span key={i} className="sm:whitespace-nowrap">{part}{i < all.length - 1 ? ' ·' : ''}</span>, ' '])}
               </a>
             </div>
@@ -380,7 +382,7 @@ function Stage() {
               {t.pillars.map((name, i) => {
                 const r = barRect(geom, i)
                 return (
-                  <li key={name} className="absolute text-[0.75rem] leading-[1.3] text-muted-foreground" style={{ left: r.left, width: r.width + 14, top: geom.base + 18 }}>
+                  <li key={name} className="absolute text-[0.8125rem] leading-[1.3] text-muted-foreground" style={{ left: r.left, width: r.width + 14, top: geom.base + 18 }}>
                     {name}
                   </li>
                 )
@@ -392,7 +394,7 @@ function Stage() {
           {!reduce && (
             <motion.figure
               style={{ opacity: quoteO, y: quoteY }}
-              className="wrap pointer-events-none absolute inset-x-0 top-0 z-10 flex h-[80%] flex-col justify-center gap-6 pt-16 min-[900px]:h-[76%] min-[900px]:gap-8"
+              className="wrap pointer-events-none absolute inset-x-0 top-0 z-10 flex h-[80%] flex-col justify-center gap-6 pt-16 min-[900px]:h-[86%] min-[900px]:gap-8"
             >
               <blockquote className={quoteType}>
                 <span className="sr-only">“{t.belief.text}”</span>
@@ -435,18 +437,18 @@ function Evidence() {
     <section id="karya" data-ground={g} className={cn('ground relative', g)}>
       {/* The line the stage settles into: it overlaps the last two pixels of the pinned frame. */}
       <div className="wrap relative z-10 -mt-[2px]"><FiveLine /></div>
-      <div className="wrap pt-24 pb-28 md:pt-36 md:pb-40">
+      <div className="wrap pt-24 pb-28 md:pt-28 md:pb-40">
         <Reveal className="grid max-w-[58rem] gap-5">
           <p className="label">{b.proof.kicker}</p>
           <h2 className="display h2">{t.proof.title}</h2>
         </Reveal>
 
         {/* Four figures, each under the colour of the pillar it proves. */}
-        <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 md:mt-24 md:gap-x-6 lg:grid-cols-4">
+        <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 md:mt-24 md:gap-x-10 lg:grid-cols-4">
           {t.proof.stats.map((s, i) => (
             <li key={s.l}>
               <Reveal delay={i * 0.07} className="grid content-start gap-4">
-                <span className="h-1.5" style={{ background: NOTES[STAT_NOTE[i]] }} aria-hidden />
+                <span className="h-2" style={{ background: NOTES[STAT_NOTE[i]] }} aria-hidden />
                 <p className="label max-sm:min-h-[2.2rem]">{t.pillars[STAT_NOTE[i]]}</p>
                 <p className="figure pt-1"><Count to={s.n} /></p>
                 <p className="max-w-[24ch] text-[1.0625rem] leading-snug">{s.l}</p>
@@ -459,31 +461,32 @@ function Evidence() {
         {/* The seven songs, each with a picture drawn from its title. */}
         <div className="mt-20 md:mt-28">
           <h3 className="label">{b.proof.songs.tag}</h3>
-          <ol className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 md:mt-8 md:grid-cols-4 md:gap-x-6 md:gap-y-12">
+          {/* The first song is the lead picture; the other six sit around it. */}
+          <ol className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 md:mt-8 md:grid-cols-4 md:gap-x-10 md:gap-y-12">
             {t.songs.map(([title, by], i) => (
               <motion.li
                 key={title}
-                className="grid content-start gap-3.5"
+                className={cn('grid content-start gap-3.5', i === 0 && 'col-span-2 md:row-span-2 md:gap-5')}
                 initial={reduce ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '0px 0px -8% 0px' }}
                 transition={{ duration: 0.8, ease: EASE, delay: (i % 4) * 0.08 }}
               >
-                <Sleeve i={i} className="aspect-square w-full rounded-md ring-1 ring-border" />
+                <Sleeve i={i} className="aspect-square w-full" />
                 <div className="grid gap-1">
-                  <p className="font-display text-[1rem] leading-[1.25] font-light tracking-[-0.02em] md:text-[1.1875rem]">{title}</p>
+                  <p className={cn('font-display leading-[1.25] font-light tracking-[-0.02em]', i === 0 ? 'text-[1.375rem] md:text-[1.75rem]' : 'text-[1rem] md:text-[1.1875rem]')}>{title}</p>
                   <p className="text-[0.8125rem] text-muted-foreground">{by || t.proof.byStudent}</p>
                 </div>
               </motion.li>
             ))}
-            <li className="grid content-end gap-3 pb-1">
-              <p className="text-[1.125rem] leading-[1.35] md:text-[1.3125rem]">{b.proof.songs.d}</p>
-              <p className="text-[0.8125rem] leading-normal text-muted-foreground">{b.proof.songs.art}</p>
+            <li className="col-span-2 grid content-end gap-3 pb-1 max-md:pt-2">
+              <p className="max-w-[26ch] text-[1.125rem] leading-[1.35] md:text-[1.3125rem]">{b.proof.songs.d}</p>
+              <p className="max-w-[44ch] text-[0.8125rem] leading-normal text-muted-foreground">{b.proof.songs.art}</p>
             </li>
           </ol>
         </div>
 
-        <ul className="mt-20 grid gap-x-6 border-b border-border md:mt-28 md:grid-cols-2">
+        <ul className="mt-20 grid gap-x-10 border-b border-border md:mt-28 md:grid-cols-2">
           {rows.map((f, i) => (
             <li key={f.s} className="border-t border-border">
               <Reveal delay={i * 0.08} className="grid content-start gap-3 py-8 md:py-10">
@@ -505,21 +508,24 @@ function Evidence() {
 function GapBar() {
   const b = useB().need
   const reduce = useReducedMotion()
-  const cols = 'grid grid-cols-[42%_minmax(0,1fr)] gap-x-1.5 text-[0.8125rem] leading-tight md:text-[0.9375rem]'
+  const cols = 'grid grid-cols-[42%_minmax(0,1fr)] gap-x-2 text-[0.875rem] leading-tight md:text-[1rem]'
+  const block = 'rounded-[0.625rem] md:rounded-[0.875rem]'
   return (
-    <figure className="my-16 grid max-w-[50rem] gap-5 md:my-24">
+    <figure className="my-16 grid gap-5 md:my-24">
       <p className="label">{b.gapTitle}</p>
-      <div role="img" aria-label={b.gapAria} className="grid gap-3">
+      <div role="img" aria-label={b.gapAria} className="grid gap-3.5">
         <div className={cols}>
           <span />
           <span className="pl-1 text-muted-foreground">{b.gapRest}</span>
         </div>
-        <div className="flex h-4 gap-1.5 md:h-5">
-          <span className="w-[42%] rounded-full bg-foreground" />
-          <span className="gap-open relative min-w-0 flex-1 overflow-hidden rounded-full">
-            {/* The fourth moment: Kakak Asuh closes most of the gap, once, and stays. */}
+        {/* Tall enough to be the picture of this section, not a progress bar. */}
+        <div className="flex h-11 gap-2 md:h-16">
+          <span className={cn('w-[42%] bg-foreground', block)} />
+          <span className="relative min-w-0 flex-1">
+            <span className={cn('gap-open absolute inset-0', block)} />
+            {/* The fourth moment: Kakak Asuh closes most of the gap, once, and stays. On night it is one more light. */}
             <motion.span
-              className="absolute inset-y-0 left-0 rounded-full bg-primary"
+              className={cn('gap-fill absolute inset-y-0 left-0 bg-primary', block)}
               initial={reduce ? false : { width: '0%' }}
               whileInView={{ width: '72%' }}
               viewport={{ once: true, margin: '0px 0px -25% 0px' }}
@@ -533,7 +539,7 @@ function GapBar() {
           <span className="flex items-start gap-2 pl-1"><span className="mt-[0.3em] size-2 shrink-0 rounded-full bg-primary" />{b.gapKakak}</span>
         </div>
       </div>
-      <figcaption className="text-[0.8125rem] text-muted-foreground">{b.gapNote}</figcaption>
+      <figcaption className="text-[0.875rem] text-muted-foreground">{b.gapNote}</figcaption>
     </figure>
   )
 }
@@ -545,24 +551,24 @@ function KakakAsuh() {
   const b = useB()
   const ask = useAsk()
   const g = groundOf('kakak')
-  const others = OTHER_ORDER.map((k) => t.uses.items.find((u) => u.key === k)!)
   return (
     <section id="kakak-asuh" data-ground={g} className={cn('ground relative', g)}>
       {g === 'night' && <div className="wash pointer-events-none absolute inset-0" aria-hidden />}
+      <div className="wrap relative z-10">{g !== groundOf('karya') ? <FiveLine draw /> : <div className="border-t border-border" />}</div>
       <div className="wrap relative pt-24 pb-28 md:pt-36 md:pb-40">
         <Reveal className="grid max-w-[58rem] gap-5">
           <p className="label">{t.simple.whyTitle}</p>
           <h2 className="display h2">{b.need.title}</h2>
-          <p className="lede max-w-[40rem]">{b.need.text}</p>
+          <p className="lede mt-2 max-w-[40rem]">{b.need.text}</p>
         </Reveal>
 
         <GapBar />
 
         <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
-          <Reveal className="grid content-start justify-items-start gap-6 lg:col-span-6">
+          <Reveal className="grid content-start justify-items-start gap-7 lg:col-span-6">
             <h2 className="display h2">{t.simple.offerTitle}</h2>
             <p className="lede max-w-[34rem]">{b.need.offerLead}</p>
-            <button type="button" data-ask className="pill mt-2" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
+            <button type="button" data-ask className="pill mt-1" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
           </Reveal>
           <ul className="lg:col-span-6 lg:col-start-7">
             {b.need.points.map((pt) => (
@@ -573,28 +579,44 @@ function KakakAsuh() {
             ))}
           </ul>
         </div>
+      </div>
+    </section>
+  )
+}
 
-        <div id="program" className="mt-24 scroll-mt-24 md:mt-36">
-          <h2 className="label">{t.simple.otherTitle}</h2>
-          <ul className="mt-6">
-            {others.map((u) => (
-              <li key={u.key} className="border-t border-border last:border-b">
-                <button
-                  type="button"
-                  onClick={() => ask(u.key)}
-                  className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2 py-6 text-left lg:grid-cols-12 lg:gap-x-10"
-                >
-                  <span className="text-[1.1875rem] leading-snug font-medium lg:col-span-4">{u.t}</span>
-                  <span className="small col-span-2 row-start-2 max-w-[62ch] lg:col-span-6 lg:col-start-5 lg:row-start-1">{u.p}</span>
-                  <span className="flex items-center gap-2 text-[0.9375rem] whitespace-nowrap lg:col-span-2 lg:col-start-11 lg:justify-self-end">{b.programs.choose} <Arrow /></span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <a href="#perusahaan" className="group mt-8 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
-            {b.programs.corp} <Arrow />
-          </a>
-        </div>
+/** The other four purposes, on paper and directly above the form that takes the choice. */
+function Programs() {
+  const { t } = useLang()
+  const b = useB()
+  const ask = useAsk()
+  const g = groundOf('program')
+  const others = OTHER_ORDER.map((k) => t.uses.items.find((u) => u.key === k)!)
+  return (
+    <section data-ground={g} className={cn('ground relative', g)}>
+      <div className="wrap">{g !== groundOf('kakak') ? <FiveLine draw /> : <div className="border-t border-border" />}</div>
+      <div id="program" className="wrap scroll-mt-24 pt-20 md:pt-28">
+        <h2 className="label">{t.simple.otherTitle}</h2>
+        <ul className="mt-6">
+          {others.map((u) => (
+            <li key={u.key} className="border-t border-border last:border-b">
+              <button
+                type="button"
+                onClick={() => ask(u.key)}
+                className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2 py-6 text-left lg:grid-cols-12 lg:gap-x-10"
+              >
+                <span className="flex items-baseline gap-3 text-[1.1875rem] leading-snug font-medium lg:col-span-4">
+                  <span className="size-2.5 shrink-0 -translate-y-px" style={{ background: NOTES[u.note] }} aria-hidden />
+                  {u.t}
+                </span>
+                <span className="small col-span-2 row-start-2 max-w-[62ch] lg:col-span-6 lg:col-start-5 lg:row-start-1">{u.p}</span>
+                <span className="flex items-center gap-2 text-[0.9375rem] whitespace-nowrap lg:col-span-2 lg:col-start-11 lg:justify-self-end">{b.programs.choose} <Arrow /></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <a href="#perusahaan" className="group mt-8 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
+          {b.programs.corp} <Arrow />
+        </a>
       </div>
     </section>
   )
@@ -607,12 +629,12 @@ function Give() {
   const g = groundOf('dukung')
   return (
     <section id="dukung" data-ground={g} className={cn('ground relative', g)}>
-      <div className="wrap"><FiveLine draw /></div>
-      <div className="wrap relative pt-24 pb-28 md:pt-36 md:pb-40">
+      {g !== groundOf('program') && <div className="wrap"><FiveLine draw /></div>}
+      <div className="wrap relative pt-24 pb-28 md:pt-32 md:pb-40">
         <Reveal className="grid max-w-[50rem] gap-5">
           <p className="label">{t.nav.give}</p>
           <h2 className="display h2">{t.simple.giveTitle}</h2>
-          <p className="lede max-w-[40rem]">{t.form.lead}</p>
+          <p className="lede mt-2 max-w-[40rem]">{t.form.lead}</p>
         </Reveal>
         {/* One sheet of paper holds the three steps. On phones it runs edge to edge. */}
         <div className="day sheet -mx-4 mt-14 px-4 py-10 sm:mx-0 sm:p-10 md:mt-20 lg:p-14"><GiveFlow /></div>
@@ -622,11 +644,10 @@ function Give() {
   )
 }
 
-/* ---------- 6 · questions, companies, and the ask once more ---------- */
+/* ---------- 6 · questions and companies ---------- */
 
 function Questions() {
   const { t } = useLang()
-  const ask = useAsk()
   const g = useGive()
   const ground = groundOf('tanya')
   return (
@@ -653,26 +674,36 @@ function Questions() {
             </a>
           </div>
         </div>
-
-        {/* Phones already carry the floating ask here. */}
-        <div className="mt-24 hidden items-end gap-x-10 gap-y-8 md:mt-32 md:grid lg:grid-cols-12">
-          <p className="display h2 lg:col-span-8">{t.simple.offerTitle}</p>
-          <div className="lg:col-span-4 lg:justify-self-end">
-            <button type="button" className="pill" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
-          </div>
-        </div>
       </div>
     </section>
   )
 }
 
+/* ---------- 7 · the last scene: the five lights once more, behind the one ask ---------- */
+
 function Foot() {
   const { t } = useLang()
+  const ask = useAsk()
   const row = 'tlink inline-flex min-h-11 items-center'
   return (
     <footer data-ground="night" className="ground night">
-      <div className="wrap"><FiveLine draw /></div>
-      <div className="wrap grid gap-x-10 gap-y-8 pt-14 pb-36 md:grid-cols-12 md:pb-16">
+      <div className="wrap relative z-10"><FiveLine draw /></div>
+      <div className="relative overflow-hidden">
+        <div className="wrap pointer-events-none absolute inset-0" aria-hidden>
+          <div className="finale absolute inset-x-6 bottom-0 flex h-[86%] items-end gap-[5%] md:right-[4%] md:left-auto md:w-[42%]">
+            {NOTES.map((c, i) => (
+              <span key={c} className="flex-1" style={{ height: `${BAR_H[i] * 100}%`, background: `linear-gradient(to top, ${c}85, ${c}00)` }} />
+            ))}
+          </div>
+        </div>
+        <div className="wrap relative grid justify-items-start gap-8 pt-24 pb-24 md:pt-36 md:pb-32">
+          <h2 className="display max-w-[12em] text-[clamp(2rem,4.6vw,4rem)] text-balance">{t.simple.offerTitle}</h2>
+          <button type="button" data-ask className="pill" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
+        </div>
+      </div>
+      <div className="wrap"><div className="border-t border-border" /></div>
+      {/* Short phones bring the floating ask back down here, so the last lines keep clear of it. */}
+      <div className="wrap grid gap-x-10 gap-y-8 pt-14 pb-28 md:grid-cols-12 md:pb-16">
         <div className="grid content-start gap-4 md:col-span-6">
           <Mark className="h-9 w-11" />
           <p className="font-display text-[1.125rem] leading-snug font-light tracking-[-0.01em]">{t.footer.name}</p>
@@ -712,11 +743,15 @@ function StickyAsk() {
   })
   useEffect(() => {
     const form = document.getElementById('dukung')
-    const inline = document.querySelector('[data-ask]')
     const io = new IntersectionObserver(([en]) => setAtForm(en.isIntersecting), { rootMargin: '0px 0px -25% 0px' })
-    const io2 = new IntersectionObserver(([en]) => setAtAsk(en.isIntersecting))
+    // The same ask is in the page twice (the appeal and the last scene); step aside for either.
+    const seen = new Set<Element>()
+    const io2 = new IntersectionObserver((ens) => {
+      for (const en of ens) if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target)
+      setAtAsk(seen.size > 0)
+    })
     if (form) io.observe(form)
-    if (inline) io2.observe(inline)
+    document.querySelectorAll('[data-ask]').forEach((el) => io2.observe(el))
     const onFocus = (e: FocusEvent) => setTyping(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
     const onBlur = () => setTyping(false)
     document.addEventListener('focusin', onFocus)
@@ -739,14 +774,16 @@ function StickyAsk() {
   return (
     <div
       className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-gradient-to-t from-background via-background/80 to-transparent px-4 pt-10 transition-[opacity,translate] duration-300 md:hidden',
+        'pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pt-10 transition-[opacity,translate] duration-300 md:hidden',
         ground,
         show ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
       )}
       style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
       aria-hidden={!show}
     >
-      <button type="button" className={cn('pill max-w-full shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)]', show && 'pointer-events-auto')} tabIndex={show ? 0 : -1} onClick={go}>
+      {/* A soft blur under the pill, with no colour of its own, so it never paints one ground over another at a seam. */}
+      <span className="absolute inset-0 -z-10 backdrop-blur-md [mask-image:linear-gradient(to_top,#000_45%,transparent)]" aria-hidden />
+      <button type="button" className={cn('pill pill-float max-w-full', show && 'pointer-events-auto')} tabIndex={show ? 0 : -1} onClick={go}>
         {label}
       </button>
     </div>
