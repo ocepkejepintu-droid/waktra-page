@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLang } from '@/shared/i18n'
 import { EASE } from '@/shared/sections'
 import { B } from './copy'
+import surya from './covers/surya.webp'
+import bungaku from './covers/bungaku.webp'
 
 /*
  * Songs that are on Spotify, by their title in the song list. The value is Spotify's own path
@@ -11,6 +13,12 @@ import { B } from './copy'
 export const SPOTIFY: Record<string, string> = {
   'Sang Surya': 'album/7BDCRT9jIFZWEkXnnOGWXP',
   'Bungaku yang Cantik': 'track/1183W5ZAqaMmt9cB6K8QCj',
+}
+
+// The real covers of the songs on Spotify, taken from Spotify at 640 px.
+export const COVERS: Record<string, string> = {
+  'Sang Surya': surya,
+  'Bungaku yang Cantik': bungaku,
 }
 
 // The song playing now. It lives outside React so the song grid, the player and the floating ask read one value.

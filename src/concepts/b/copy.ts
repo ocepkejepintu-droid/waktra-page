@@ -14,7 +14,7 @@ const id = {
   },
   proof: {
     kicker: ['Sanggar WAKTRA sejak 2023', 'Yayasan Lima Nada sejak 2025'],
-    songs: { tag: 'Karya yang sudah dirilis', d: 'Dari menulis lagu, merekam, sampai rilis.', art: 'Gambar di bawah adalah ilustrasi yang kami buat dari judul lagu, bukan sampul aslinya. Lagu bertanda ▶ bisa diputar di sini.' },
+    songs: { tag: 'Karya yang sudah dirilis', d: 'Dari menulis lagu, merekam, sampai rilis.', art: 'Lagu bertanda ▶ memakai sampul aslinya dan bisa diputar di sini. Gambar lainnya adalah ilustrasi yang kami buat dari judul lagu.' },
     tukDetail: 'Ditunjuk 14 Juli 2025 · SK No. 26/140725/SK-TUK/LSKM',
     rows: [
       { note: 1, s: 'Murid kami tampil di Living World Denpasar dan Trans Studio Mall Bali.', d: 'Pentas Seni Disabilitas Berani Tampil · Waktra Serenade · Hari Disabilitas Internasional · Hari Autis Internasional' },
@@ -37,8 +37,9 @@ const id = {
     gapTitle: 'Biaya les bulanan seorang murid',
     gapFamily: 'Dibayar keluarga',
     gapRest: 'Selisihnya',
-    gapKakak: 'Kakak Asuh',
-    gapNote: 'Ilustrasi, bukan skala sebenarnya. Bagian bergaris putus-putus adalah selisih yang masih ditanggung yayasan.',
+    gapKakak: 'Anda, sebagai Kakak\u00A0Asuh',
+    gapFoundation: 'Masih ditanggung yayasan',
+    gapNote: 'Ilustrasi, bukan skala sebenarnya.',
     gapAria: 'Biaya les seorang murid: sebagian dibayar keluarganya, sebagian selisihnya ditanggung seorang Kakak Asuh, dan sisanya masih ditanggung yayasan.',
     points: [
       { t: 'Setiap bulan, nominal Anda tentukan sendiri', p: 'Tidak ada nominal minimal. Anda transfer sendiri setiap bulan, tanpa pemotongan otomatis. Belum yakin? Tanyakan dulu lewat WhatsApp.' },
@@ -106,7 +107,7 @@ const en: BCopy = {
   },
   proof: {
     kicker: ['WAKTRA studio since 2023', 'Lima Nada foundation since 2025'],
-    songs: { tag: 'Songs already released', d: 'From writing the songs to recording and releasing them.', art: 'The pictures below are illustrations we drew from the song titles, not the original covers. Songs marked ▶ play right here.' },
+    songs: { tag: 'Songs already released', d: 'From writing the songs to recording and releasing them.', art: 'Songs marked ▶ show their real cover and play right here. The other pictures are illustrations we drew from the song titles.' },
     tukDetail: 'TUK stands for Tempat Uji Kompetensi. Appointed 14 July 2025 · SK No. 26/140725/SK-TUK/LSKM',
     rows: [
       { note: 1, s: 'Our students have performed at Living World Denpasar and Trans Studio Mall Bali.', d: 'Berani Tampil disability arts show · Waktra Serenade · International Day of Persons with Disabilities · World Autism Day' },
@@ -129,8 +130,9 @@ const en: BCopy = {
     gapTitle: "One student's monthly lesson fee",
     gapFamily: 'Paid by the family',
     gapRest: 'The difference',
-    gapKakak: 'Kakak Asuh',
-    gapNote: 'Illustration, not to scale. The dashed part is what the foundation still covers.',
+    gapKakak: 'You, as a Kakak\u00A0Asuh',
+    gapFoundation: 'Still covered by the foundation',
+    gapNote: 'Illustration, not to scale.',
     gapAria: "One student's lesson fee: the family pays part, a Kakak Asuh covers part of the difference, and the foundation still covers the rest.",
     points: [
       { t: 'Every month, an amount you choose', p: 'There is no minimum. You make each transfer yourself and nothing is debited automatically. Not sure yet? Ask us on WhatsApp first.' },

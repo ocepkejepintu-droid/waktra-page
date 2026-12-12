@@ -12,7 +12,7 @@ import { Sleeve } from './Art'
 import { GiveFlow, Trust } from './GiveFlow'
 import { useSent } from './sent'
 import { WhyStory } from './WhyStory'
-import { Player, PlayGlyph, SPOTIFY, play, usePlaying } from './Player'
+import { COVERS, Player, PlayGlyph, SPOTIFY, play, usePlaying } from './Player'
 import { BAR_H, StageField, barRect, geometry } from './StageField'
 
 /*
@@ -574,7 +574,11 @@ function Evidence() {
                       aria-pressed={playing === title}
                       onClick={() => play(playing === title ? '' : title)}
                     >
-                      <Sleeve i={i} className="aspect-square w-full transition-transform duration-500 group-hover:-translate-y-0.5" />
+                      {COVERS[title] ? (
+                        <img src={COVERS[title]} alt="" width={640} height={640} loading="lazy" decoding="async" className="cover aspect-square w-full rounded-[0.5rem] object-cover transition-transform duration-500 group-hover:-translate-y-0.5" />
+                      ) : (
+                        <Sleeve i={i} className="aspect-square w-full transition-transform duration-500 group-hover:-translate-y-0.5" />
+                      )}
                       <span className={cn('play-badge absolute bottom-3 left-3 grid place-items-center rounded-full', i === 0 ? 'size-14 md:bottom-5 md:left-5 md:size-16' : 'size-11')} aria-hidden>
                         {playing === title ? <span className="eq"><i /><i /><i /></span> : <PlayGlyph className={i === 0 ? 'ml-0.5 size-6' : 'ml-0.5 size-[1.125rem]'} />}
                       </span>
@@ -621,37 +625,55 @@ function Evidence() {
 
 function GapBar() {
   const b = useB().need
-  const reduce = useReducedMotion()
-  const cols = 'grid grid-cols-[42%_minmax(0,1fr)] gap-x-2 text-[0.875rem] leading-tight md:text-[1rem]'
-  const block = 'rounded-[0.875rem]'
+  const reduce = !!useReducedMotion()
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useInView(ref, { once: true, amount: 0.6 })
+  const on = seen || reduce
+  // The fee as six coins, the same coins as the third scene above: the family's three are already in,
+  // a Kakak Asuh's two drop in, and one stays open for the foundation. Illustration, not to scale.
+  const coins = ['paid', 'paid', 'paid', 'kakak', 'kakak', 'open'] as const
+  const t = (d: number) => ({ duration: 0.6, ease: EASE, delay: d })
+  const legend = [
+    { k: 'paid', label: b.gapFamily, span: 'md:col-span-3' },
+    { k: 'kakak', label: b.gapKakak, span: 'md:col-span-2' },
+    { k: 'open', label: b.gapFoundation, span: 'md:col-span-1' },
+  ] as const
   return (
-    <figure className="my-16 grid gap-5 md:my-24">
+    <figure className="my-16 grid gap-6 md:my-24">
       <p className="label">{b.gapTitle}</p>
-      <div role="img" aria-label={b.gapAria} className="grid gap-3.5">
-        <div className={cols}>
-          <span />
-          <span className="text-muted-foreground">{b.gapRest}</span>
+      <div ref={ref} role="img" aria-label={b.gapAria} className="grid gap-3">
+        {/* The gap: a bracket over what the family cannot pay. */}
+        <div className="grid grid-cols-6 gap-1.5 md:gap-2">
+          <motion.div
+            className="col-span-3 col-start-4 grid gap-2"
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={on ? { opacity: 1, y: 0 } : undefined}
+            transition={t(0.7)}
+          >
+            <span className="text-[0.875rem] text-muted-foreground md:text-[1rem]">{b.gapRest}</span>
+            <span className="h-2 rounded-t-md border-x-[1.5px] border-t-[1.5px] border-[color-mix(in_oklab,var(--foreground)_45%,transparent)]" />
+          </motion.div>
         </div>
-        {/* Tall enough to be the picture of this section, not a progress bar. */}
-        <div className="flex h-[4.5rem] gap-2 md:h-16">
-          <span className={cn('gap-paid relative z-10 w-[42%] bg-foreground', block)} />
-          <span className="relative min-w-0 flex-1">
-            <span className={cn('gap-open absolute inset-0', block)} />
-            {/* The fourth moment: Kakak Asuh closes most of the gap, once, and stays. On night it is one more light. */}
-            <motion.span
-              className={cn('gap-fill absolute inset-y-0 left-0 bg-primary', block)}
-              initial={reduce ? false : { width: '0%' }}
-              whileInView={{ width: '72%' }}
-              viewport={{ once: true, margin: '0px 0px -25% 0px' }}
-              transition={{ duration: 1.2, ease: EASE, delay: 0.25 }}
-              style={{ width: '72%' }}
-            />
-          </span>
+        <div className="grid h-14 grid-cols-6 gap-1.5 md:h-16 md:gap-2">
+          {coins.map((c, i) => (
+            <span key={i} className="gap-open relative rounded-[0.875rem]">
+              {c === 'paid' && (
+                <motion.span className="gap-paid absolute -inset-px rounded-[0.875rem] bg-foreground" initial={reduce ? false : { opacity: 0, x: -14 }} animate={on ? { opacity: 1, x: 0 } : undefined} transition={t(i * 0.15)} />
+              )}
+              {c === 'kakak' && (
+                <motion.span className="gap-fill absolute -inset-px rounded-[0.875rem] bg-primary" initial={reduce ? false : { opacity: 0, y: -22 }} animate={on ? { opacity: 1, y: 0 } : undefined} transition={t(1.3 + (i - 3) * 0.25)} />
+              )}
+            </span>
+          ))}
         </div>
-        <div className={cols}>
-          <span className="pr-2">{b.gapFamily}</span>
-          <span className="flex items-start gap-2"><span className="gap-key mt-[0.3em] size-2 shrink-0 rounded-full bg-primary" />{b.gapKakak}</span>
-        </div>
+        <ul className="grid gap-2.5 pt-1 text-[0.9375rem] leading-tight md:grid-cols-6 md:gap-2 md:text-[1rem]">
+          {legend.map((l) => (
+            <li key={l.k} className={cn('flex items-start gap-2.5 md:pr-2', l.span)}>
+              <span aria-hidden className={cn('mt-[0.2em] size-3 shrink-0 rounded-[0.25rem]', l.k === 'paid' ? 'gap-paid bg-foreground' : l.k === 'kakak' ? 'gap-key bg-primary' : 'gap-open')} />
+              <span className={l.k === 'open' ? 'text-muted-foreground' : l.k === 'kakak' ? 'font-medium' : ''}>{l.label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
       <figcaption className="text-[0.875rem] text-muted-foreground">{b.gapNote}</figcaption>
     </figure>

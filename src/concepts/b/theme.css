@@ -155,14 +155,9 @@
 .seg label:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
 
 /* The lesson fee as one figure: the family's part, the part a Kakak Asuh takes on, and what is still open. */
-.gap-open { border: 1px dashed color-mix(in srgb, var(--foreground) 45%, transparent); }
-/* On night the Kakak Asuh part is lit like a sixth lamp: a glow around it and a beam rising from it. */
-.night .gap-fill { box-shadow: 0 0 70px -14px rgb(250 204 88 / 0.5); }
-.night .gap-fill::before { content: ''; position: absolute; inset: auto 0 100% 0; height: 10rem; pointer-events: none; background: radial-gradient(52% 100% at 50% 100%, rgb(250 204 88 / 0.3), transparent 72%); }
-@media (width < 48rem) {
-  .night .gap-fill { box-shadow: 0 0 60px -12px rgb(250 204 88 / 0.5); }
-  .night .gap-fill::before { height: 5rem; }
-}
+.gap-open { border: 1.5px dashed color-mix(in srgb, var(--foreground) 45%, transparent); }
+/* On night the Kakak Asuh coins carry a soft light. */
+.night .gap-fill { box-shadow: 0 10px 40px -12px rgb(250 204 88 / 0.55); }
 /* The last scene repeats the five lights of the first, standing still. */
 .finale > span { filter: blur(20px); }
 @media (width < 48rem) { .finale { opacity: 0.6; } }
@@ -249,3 +244,7 @@ button:focus-visible > .play-badge { outline: 3px solid var(--ring); outline-off
 .why-card { --why-sun: #FACC58; --why-ink: color-mix(in oklab, var(--foreground) 45%, transparent); color: var(--foreground); background: color-mix(in oklab, var(--foreground) 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent); }
 .day .why-card { --why-sun: #E0A21B; }
 @media (forced-colors: active) { .why-card { --why-sun: Highlight; box-shadow: inset 0 0 0 1px CanvasText; } }
+
+/* A real cover sits like a sleeve: a hairline and a soft drop. */
+.cover { display: block; box-shadow: 0 0 0 1px var(--border), 0 22px 34px -24px rgb(23 18 15 / 0.55); }
+.night .cover { box-shadow: 0 0 0 1px var(--border), 0 26px 50px -28px rgb(0 0 0 / 0.9); }
