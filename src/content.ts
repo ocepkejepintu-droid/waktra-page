@@ -59,7 +59,7 @@ const id = {
     items: [
       { key: 'kakakasuh', note: 1, t: 'Kakak Asuh', p: 'Anda menanggung sebagian biaya les bulanan seorang murid WAKTRA. Keluarganya tetap ikut membayar bagiannya, dan Anda menerima kabar perkembangan belajarnya.' },
       { key: 'pembinaan', note: 0, t: 'Pembinaan Guru & Relawan', p: 'Pelatihan guru musik inklusi, termasuk calon guru musik tunanetra, serta pembekalan relawan yang melatih musik di sekolah, yayasan, dan komunitas.' },
-      { key: 'swararaba', note: 4, t: 'Swararaba untuk guru tunanetra', p: 'Buku raba, papan paranada magnetik, dan penjelasan audio, agar guru musik tunanetra bisa membaca notasi balok lewat sentuhan dan bunyi, lalu mengajarkannya kembali kepada murid awas (murid yang dapat melihat).' },
+      { key: 'swararaba', note: 4, t: 'Swararaba untuk guru tunanetra', p: 'Buku raba, papan peraga logam, dan penjelasan audio, agar guru musik tunanetra bisa membaca notasi balok lewat sentuhan dan bunyi, lalu mengajarkannya kembali kepada murid awas (murid yang dapat melihat).' },
       { key: 'panggung', note: 3, t: 'Panggung & Rekaman', p: 'Pentas inklusi dan rekaman lagu karya murid, dari menulis lagu sampai rilis di platform musik digital.' },
       { key: 'sarana', note: 2, t: 'Sarana & Prasarana', p: 'Alat musik, perlengkapan kelas, tata suara, dan ruang belajar yang ramah bagi penyandang disabilitas.' },
     ] as { key: PurposeKey; note: number; t: string; p: string }[],
@@ -259,7 +259,7 @@ const en: Copy = {
     items: [
       { key: 'kakakasuh', note: 1, t: 'Kakak Asuh (sponsor a student)', p: "You cover part of one WAKTRA student's monthly lessons. The family still pays its share, and you receive updates on the student's progress." },
       { key: 'pembinaan', note: 0, t: 'Teacher & Volunteer Development', p: 'Training for inclusive music teachers, including blind music teachers in training, and preparation for volunteers who coach music in schools, foundations and communities.' },
-      { key: 'swararaba', note: 4, t: 'Swararaba for blind teachers', p: 'A tactile book, a magnetic staff board and audio explanation, so blind music teachers can read staff notation through touch and sound, and then teach it to sighted students.' },
+      { key: 'swararaba', note: 4, t: 'Swararaba for blind teachers', p: 'A tactile book, a metal display board and audio explanation, so blind music teachers can read staff notation through touch and sound, and then teach it to sighted students.' },
       { key: 'panggung', note: 3, t: 'Stage & Recording', p: 'Inclusive performances and recordings of songs written by students, from songwriting to release on digital music platforms.' },
       { key: 'sarana', note: 2, t: 'Facilities & Equipment', p: 'Musical instruments, classroom equipment, sound systems and learning spaces that work for people with disabilities.' },
     ],

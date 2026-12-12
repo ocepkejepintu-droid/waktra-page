@@ -770,6 +770,19 @@ function Programs() {
         <a href="#perusahaan" className="group mt-8 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
           {b.programs.corp} <Arrow />
         </a>
+        {/* Each programme has its own page in its own folder (see src/concepts/b/program). */}
+        <nav aria-label={b.programs.more} className="mt-10 border-t border-border pt-8">
+          <h3 className="label">{b.programs.more}</h3>
+          <ul className="mt-3 flex flex-wrap gap-x-8">
+            {b.programs.pages.map(([slug, name]) => (
+              <li key={slug}>
+                <a href={slug + '/'} className="group inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
+                  {name} <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   )
