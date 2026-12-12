@@ -48,6 +48,9 @@ const id = {
     ],
   },
   player: { play: 'Putar', label: 'Pemutar lagu', now: 'Sedang diputar', open: 'Buka di Spotify', close: 'Tutup pemutar' },
+  // Parent testimony: the quote and name stay the shared placeholders in content.ts until Ibu Wahyu sends the real ones.
+  // Photos: put the file in src/concepts/b/program, import it in Page.tsx and set `src` on the photo (both languages).
+  voice: { label: 'Kesaksian orang tua', empty: 'Ruang foto', photos: [1, 2, 3, 4].map((n) => ({ alt: '', caption: `Foto ${n} menyusul` })) as { src?: string; alt: string; caption: string }[] },
   programs: { choose: 'Pilih', corp: 'Untuk perusahaan dan program CSR', note: 'Bisa satu kali atau setiap bulan.', more: 'Kenali programnya lebih dekat', pages: [['swararaba', 'Swararaba'], ['panggung', 'Panggung Pertunjukan'], ['komunitas', 'Komunitas']] as [string, string][] },
   give: {
     step: 'Langkah',
@@ -141,6 +144,7 @@ const en: BCopy = {
     ],
   },
   player: { play: 'Play', label: 'Song player', now: 'Now playing', open: 'Open in Spotify', close: 'Close player' },
+  voice: { label: "A parent's story", empty: 'Photo space', photos: [1, 2, 3, 4].map((n) => ({ alt: '', caption: `Photo ${n} coming soon` })) },
   programs: { choose: 'Choose', corp: 'For companies and CSR programmes', note: 'One time or every month.', more: 'Get to know the programmes', pages: [['swararaba', 'Swararaba'], ['panggung', 'Performance Stage'], ['komunitas', 'Community']] },
   give: {
     step: 'Step',

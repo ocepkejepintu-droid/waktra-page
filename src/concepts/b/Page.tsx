@@ -12,6 +12,7 @@ import { Sleeve } from './Art'
 import { GiveFlow, Trust } from './GiveFlow'
 import { useSent } from './sent'
 import { WhyStory } from './WhyStory'
+import { PhotoSlot } from './program/PhotoSlot'
 import { COVERS, Player, PlayGlyph, SPOTIFY, play, usePlaying } from './Player'
 import { BAR_H, StageField, barRect, geometry } from './StageField'
 
@@ -35,6 +36,7 @@ export default function Page() {
         <main id="main">
           <Stage />
           <Evidence />
+          <ParentVoice />
           <KakakAsuh />
           <Programs />
           <Give />
@@ -616,6 +618,31 @@ function Evidence() {
           ))}
         </ul>
         <p className="small max-w-[58ch] pt-8">{b.proof.privacy}</p>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- 3b · a parent's story, with room for photos ---------- */
+
+function ParentVoice() {
+  const { t } = useLang()
+  const b = useB()
+  const g = groundOf('karya')
+  const v = t.stories.voices[0]
+  return (
+    <section id="kesaksian" data-ground={g} className={cn('ground relative', g)}>
+      <div className="wrap"><div className="border-t border-border" /></div>
+      <div className="wrap pt-20 pb-24 md:pt-28 md:pb-32">
+        <Reveal className="grid max-w-[58rem] gap-5">
+          <Tag note={3}>{b.voice.label}</Tag>
+          <blockquote className="display max-w-[24em] text-[clamp(1.5rem,3vw,2.375rem)] text-balance">“{v.q}”</blockquote>
+          <p className="small">{v.n} · {v.r}</p>
+        </Reveal>
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {b.voice.photos.map((p, i) => <PhotoSlot key={i} p={p} empty={b.voice.empty} />)}
+        </div>
+        <p className="small max-w-[58ch] pt-8">{t.stories.photoNote}</p>
       </div>
     </section>
   )
