@@ -25,7 +25,7 @@ export type ProgramPage = {
   /** Browser tab title. */
   title: string
   back: string
-  hero: { label: string; title: string; lead: string; logo?: { src: string; alt: string } }
+  hero: { label: string; title: string; lead: string; logo?: { src: string; alt: string; /** Sets the logo on a light card, for a logo drawn in dark colours. */ panel?: boolean } }
   blocks: Block[]
   support: { label: string; title: string; lead: string; cta: string; wa: string; waMsg: string; purpose: PurposeKey }
 }

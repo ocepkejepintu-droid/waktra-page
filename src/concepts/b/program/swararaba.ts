@@ -12,7 +12,8 @@
 //
 // Foto: taruh berkas di folder ini, import di bawah, lalu isi `src` pada blok foto (id dan en).
 import type { ProgramCopy } from './types'
-import logo from './logo-swararaba-krem.webp'
+// Logo hijau-emas (pilihan Ibu Wahyu, Dec 12), dari berkas Logo Swararaba hijau-emas di kanal swararaba. Hijaunya gelap, jadi logo diletakkan di atas panel terang.
+import logo from './logo-swararaba-hijau-emas.webp'
 
 export const SWARARABA: ProgramCopy = {
   id: {
@@ -22,7 +23,7 @@ export const SWARARABA: ProgramCopy = {
       label: 'Program Yayasan Pendidikan Musik Lima Nada',
       title: 'Membaca notasi balok lewat rabaan dan pendengaran.',
       lead: 'Swararaba adalah sistem literasi musik yang disusun oleh R. Wahyu Panca Wati melalui Lima Nada, agar guru musik tunanetra bisa membaca notasi balok dan mengajarkannya kembali kepada murid awas (murid yang dapat melihat).',
-      logo: { src: logo, alt: 'Logo Swararaba: not musik yang tersusun dari titik-titik raba, dengan tulisan Swararaba, Sistem Literasi Musik.' },
+      logo: { panel: true, src: logo, alt: 'Logo Swararaba: not musik yang tersusun dari titik-titik raba, dengan tulisan Swararaba, Sistem Literasi Musik.' },
     },
     blocks: [
       {
@@ -86,7 +87,7 @@ export const SWARARABA: ProgramCopy = {
       label: 'A programme of Yayasan Pendidikan Musik Lima Nada',
       title: 'Reading staff notation through touch and hearing.',
       lead: 'Swararaba is a music literacy system developed by R. Wahyu Panca Wati through Lima Nada, so that blind music teachers can read staff notation and teach it to sighted students.',
-      logo: { src: logo, alt: 'Swararaba logo: a musical note made of tactile dots, with the words Swararaba, Sistem Literasi Musik.' },
+      logo: { panel: true, src: logo, alt: 'Swararaba logo: a musical note made of tactile dots, with the words Swararaba, Sistem Literasi Musik.' },
     },
     blocks: [
       {

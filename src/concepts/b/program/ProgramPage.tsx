@@ -57,7 +57,13 @@ function Body({ copy }: { copy: ProgramCopy }) {
             </div>
             {c.hero.logo && (
               <div className="lg:col-span-5">
-                <img src={c.hero.logo.src} alt={c.hero.logo.alt} width={720} height={539} className="mx-auto w-full max-w-[26rem]" />
+                {c.hero.logo.panel ? (
+                  <div className="mx-auto w-full max-w-[28rem] rounded-2xl bg-[#FBF6EC] p-8 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] md:p-10">
+                    <img src={c.hero.logo.src} alt={c.hero.logo.alt} width={720} height={539} className="w-full" />
+                  </div>
+                ) : (
+                  <img src={c.hero.logo.src} alt={c.hero.logo.alt} width={720} height={539} className="mx-auto w-full max-w-[26rem]" />
+                )}
               </div>
             )}
           </div>
