@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ClipboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { ACCOUNT, EMAIL, WA_DISPLAY, type PurposeKey } from '@/content'
+import { ACCOUNT, EMAIL, WA_DISPLAY, WA_NUMBER, type PurposeKey } from '@/content'
 import { useLang } from '@/shared/i18n'
 import { fmt, useGive } from '@/shared/give'
 import { RollingNumber } from '@/shared/sections'
@@ -63,6 +63,8 @@ export function GiveFlow() {
   const list = useRef<HTMLFieldSetElement>(null)
   // The donor asked for a one-time gift. Kakak Asuh is always monthly, so this brings their choice back after it.
   const once = useRef(false)
+  // Digits typed since a dot or comma at the end of the amount; -1 when there is none.
+  const sep = useRef(-1)
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     if (g.amount) setNeedAmount(false)
@@ -74,6 +76,10 @@ export function GiveFlow() {
   useEffect(() => {
     if (!kakak && once.current) setMonthly(false)
   }, [kakak, setMonthly])
+  // A one-time choice brought back after a reload counts as asked for, too.
+  useEffect(() => {
+    if (!kakak && !g.monthly) once.current = true
+  }, [kakak, g.monthly])
   const current = b.purposes[g.purpose]
   const raw = g.amount ? fmt(g.amount, lang) : ''
   const preset = (p: number) => (p >= 1e6 ? fmt(p / 1e6, lang) + (lang === 'en' ? 'm' : ' jt') : fmt(p / 1000, lang) + (lang === 'en' ? 'k' : ' rb'))
@@ -106,6 +112,13 @@ export function GiveFlow() {
       if (kind === 'deleteContentForward') right = right.slice(1)
     }
     const n = toAmount(left + right)
+    const ev = e.nativeEvent as InputEvent
+    const typed = ev.inputType === 'insertText' && !right
+    if (typed && (ev.data === ',' || ev.data === '.')) sep.current = 0
+    else if (typed && /^\d$/.test(ev.data ?? '') && sep.current >= 0) {
+      // A digit refused at the ten-digit limit does not count.
+      if (n !== g.amount) sep.current = sep.current === 2 ? -1 : sep.current + 1
+    } else sep.current = -1
     g.setAmount(n)
     // Re-formatting sends the caret to the end. When it was elsewhere, write the new text now and put the caret back,
     // counted in digits to its right because separators move. React then finds the field up to date and leaves it alone.
@@ -121,6 +134,7 @@ export function GiveFlow() {
   // Cents are one or two digits after a dot or comma; a thousands group always has three.
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault()
+    sep.current = -1
     g.setAmount(toAmount(e.clipboardData.getData('text').replace(/[.,]\d{1,2}(?!\d)/, '')))
   }
   // Step 1's amount field and the one step 3 shows while the amount is missing are the same field twice.
@@ -131,7 +145,12 @@ export function GiveFlow() {
     value: raw,
     onChange: onAmount,
     onPaste,
-    className: 'font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.75rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:font-sans placeholder:font-normal placeholder:text-muted-foreground/80 max-[339px]:text-[1.375rem]',
+    // "250000,00" typed in full: one or two digits after the separator are cents, three are a thousands group.
+    onBlur: () => {
+      if (sep.current > 0) g.setAmount(Math.floor(g.amount / 10 ** sep.current))
+      sep.current = -1
+    },
+    className: 'font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.5rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:font-sans placeholder:font-normal placeholder:text-muted-foreground/80 max-[359px]:text-[1.3125rem] lg:text-[clamp(1.625rem,2.5vw,2.25rem)]',
   }
 
   const copy = async (what: 'acct' | 'amt', text: string) => {
@@ -273,8 +292,10 @@ export function GiveFlow() {
                 </span>
                 <span className="sr-only select-none">{ACCOUNT.split('').join(' ')}</span>
               </p>
-              <button type="button" className="chip" onClick={() => copy('acct', ACCOUNT)}>
-                {copied === 'acct' ? b.copied : f.copyAcct}
+              <button type="button" className="chip grid place-items-center" onClick={() => copy('acct', ACCOUNT)}>
+                {/* Both labels share one cell, so the button keeps its width when it confirms. */}
+                <span className={'col-start-1 row-start-1' + (copied === 'acct' ? ' invisible' : '')}>{f.copyAcct}</span>
+                <span className={'col-start-1 row-start-1' + (copied === 'acct' ? '' : ' invisible')}>{b.copied}</span>
               </button>
             </div>
           </div>
@@ -282,14 +303,14 @@ export function GiveFlow() {
           <div className="grid gap-1.5">
             <p className="label">{b.holderLabel}</p>
             <p className="leading-snug font-medium">{b.holder}</p>
-            {/* The decree and registration numbers never break in the middle. */}
+            {/* The decree and registration numbers stay whole while they fit, and break only when the line cannot hold them. */}
             <p className="small">
-              {t.legal.rows[2][0]}: <span className="whitespace-nowrap">{t.legal.rows[2][1]}</span> · <span className="whitespace-nowrap">{t.legal.rows[3].join(' ')}</span>
+              {t.legal.rows[2][0]}: <span className="inline-block max-w-full [overflow-wrap:anywhere]">{t.legal.rows[2][1]}</span> · <span className="inline-block max-w-full [overflow-wrap:anywhere]">{t.legal.rows[3].join(' ')}</span>
             </p>
             <p className="small">{b.relation}</p>
           </div>
 
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-border pt-5">
+          <div className="grid justify-items-start gap-3 border-t border-border pt-5">
             <div className="grid gap-1.5">
               <p className="label">{f.slipAmt}</p>
               <p className="font-display text-[1.5rem] leading-tight font-light">
@@ -297,8 +318,10 @@ export function GiveFlow() {
               </p>
             </div>
             {g.amount > 0 && (
-              <button type="button" className="chip" onClick={() => copy('amt', String(g.amount))}>
-                {copied === 'amt' ? b.copied : f.copyAmt}
+              <button type="button" className="chip grid place-items-center" onClick={() => copy('amt', String(g.amount))}>
+                {/* Both labels share one cell, so the button keeps its width when it confirms. */}
+                <span className={'col-start-1 row-start-1' + (copied === 'amt' ? ' invisible' : '')}>{f.copyAmt}</span>
+                <span className={'col-start-1 row-start-1' + (copied === 'amt' ? '' : ' invisible')}>{b.copied}</span>
               </button>
             )}
           </div>
@@ -306,13 +329,26 @@ export function GiveFlow() {
           {copyFail && (copyFail === 'acct' || g.amount > 0) && <p role="alert" className="small">{f.copyFail} {copyFail === 'acct' ? ACCOUNT : g.amount}</p>}
 
           <p className="border-l-2 border-[var(--mark)] pl-4 leading-normal font-medium text-balance">{b.warn}</p>
+          {/* Wide screens: step 3 starts below the fold, so say it exists and go there. */}
+          <button
+            type="button"
+            className="tlink min-h-11 justify-self-start text-left text-[0.9375rem] max-lg:hidden"
+            onClick={() => {
+              g.setPaid(true)
+              const h = document.getElementById(uid + 's3')
+              h?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+              setTimeout(() => h?.focus({ preventScroll: true }), 600)
+            }}
+          >
+            {b.toStep3}
+          </button>
           <p className="small">{b.abroad}</p>
         </section>
       </div>
 
       {/* ---------- 3 · tell us ---------- */}
       {/* On wide screens it runs under both columns, so neither column is left half empty. */}
-      <section aria-labelledby={uid + 's3'} className="grid content-start gap-x-10 gap-y-7 border-border lg:col-span-12 lg:grid-cols-12 lg:border-t lg:pt-14">
+      <section aria-labelledby={uid + 's3'} className="grid content-start gap-x-10 gap-y-7 lg:col-span-12 lg:grid-cols-12">
         <div className="lg:col-span-12"><StepHead n={3} step={b.step} title={b.s3} id={uid + 's3'} /></div>
 
         <div className="grid content-start gap-7 lg:col-span-5">
@@ -361,9 +397,10 @@ export function GiveFlow() {
               </p>
             </div>
             {!sent && <p className="small">{f.st3p}</p>}
-            <p className="small">
-              {b.contact} WhatsApp <span className="whitespace-nowrap text-foreground">{WA_DISPLAY}</span> ·{' '}
-              <a className="tlink text-foreground" href={'mailto:' + EMAIL}>{EMAIL}</a>
+            <p className="small">{b.contact}</p>
+            <p className="small -mt-3 flex flex-wrap gap-x-6">
+              <a className="tlink inline-flex min-h-11 items-center text-foreground" href={'https://wa.me/' + WA_NUMBER} target="_blank" rel="noopener">WhatsApp {WA_DISPLAY}</a>
+              <a className="tlink inline-flex min-h-11 items-center text-foreground" href={'mailto:' + EMAIL}>{EMAIL}</a>
             </p>
           </div>
         </div>
@@ -417,7 +454,7 @@ export function Trust() {
             {shown.map(([k, v]) => (
               <div key={k} className="grid gap-x-6 gap-y-1 border-t border-border py-4 sm:grid-cols-[14rem_1fr]">
                 <dt className="small">{k}</dt>
-                <dd className="break-words text-balance">{lang === 'en' ? v.replace(' a.n. ', ', in the name of ') : v}</dd>
+                <dd className="break-words text-balance max-[339px]:text-[0.9375rem]">{lang === 'en' ? v.replace(' a.n. ', ', in the name of ') : v}</dd>
               </div>
             ))}
           </dl>
@@ -429,7 +466,7 @@ export function Trust() {
 
       <div className="grid gap-x-10 gap-y-3 lg:grid-cols-12">
         <h3 className="label lg:col-span-4">{b.partners}</h3>
-        <p className="leading-relaxed text-foreground/85 lg:col-span-8">{t.partners.join(' · ')}</p>
+        <p className="leading-relaxed text-foreground/85 lg:col-span-8">{t.partners.join('\u00A0· ')}</p>
       </div>
     </div>
   )

@@ -19,7 +19,7 @@ export function geometry(w: number, h: number): Geom {
   const right = left + cw
   if (w >= 900) return { left, right, x0: left + cw * 0.58, x1: right, base: h * 0.8, maxH: h * 0.5, waveY: h * 0.83, amp: h * 0.045, lineY: h - 2, wide: true }
   // Phones: the words come first, the lights stand on the floor below them.
-  return { left, right, x0: left, x1: right, base: h * 0.95, maxH: h * (h < 700 ? 0.17 : w >= 640 ? 0.36 : 0.27), waveY: h * 0.88, amp: h * 0.03, lineY: h - 2, wide: false }
+  return { left, right, x0: left, x1: right, base: h * 0.95, maxH: h * (h < 650 ? 0.17 : h < 700 ? 0.22 : w >= 640 ? 0.36 : 0.27), waveY: h * 0.88, amp: h * 0.03, lineY: h - 2, wide: false }
 }
 
 export function barRect(g: Geom, i: number) {

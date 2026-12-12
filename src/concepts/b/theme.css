@@ -29,7 +29,7 @@
   --selection-ink: #1A1305;
   --wa: #25A85F;
   /* Print grain for the song covers: dark and light speckle together, so it shows on every cover colour. */
-  --sleeve-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+  --sleeve-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
 }
 :root, .night {
   color-scheme: dark;
@@ -68,7 +68,7 @@
   --accent: #EAE2D6;
   --accent-foreground: #17120F;
   --border: rgb(23 18 15 / 0.15);
-  --input: rgb(23 18 15 / 0.45);
+  --input: rgb(23 18 15 / 0.55);
   --ring: #17120F;
   --mark: #17120F;
   --sleeve-dark: #1D1613;
@@ -86,7 +86,7 @@
 .lede { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.5; color: color-mix(in srgb, var(--foreground) 86%, transparent); }
 .small { font-size: 0.9375rem; line-height: 1.55; color: var(--muted-foreground); }
 /* Figures in the evidence: the one place type is allowed to be very large. */
-.figure { font-family: var(--display); font-weight: 300; font-size: clamp(3rem, 15.4vw, 3.75rem); line-height: 0.95; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.figure { font-family: var(--display); font-weight: 300; font-size: clamp(3rem, 15.4vw, 3.75rem); line-height: 0.95; letter-spacing: -0.045em; }
 /* Hairline weight only where the figure is large enough to carry it. */
 @media (width >= 40rem) { .figure { font-weight: 200; font-size: clamp(3.75rem, 7vw, 6rem); } }
 
@@ -133,6 +133,8 @@
 .money { display: flex; align-items: baseline; gap: 0.75rem; border-bottom: 1px solid var(--input); transition: border-color 0.2s, box-shadow 0.2s; }
 .money:focus-within { border-bottom-color: var(--mark); box-shadow: 0 1px 0 0 var(--mark); }
 .money input { outline: none; }
+/* The caret on paper would be near-black on near-black type; make it the mark colour so it is easy to find. */
+.day input, .day textarea { caret-color: var(--mark); }
 
 /* Native radios drawn as a quiet ring with one dot. */
 .dot {
@@ -143,11 +145,11 @@
 .dot:checked { border-color: var(--mark); }
 .dot:checked::before { transform: scale(1); }
 
-.chip { min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.9375rem; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
-.chip:hover { border-color: color-mix(in srgb, currentColor 50%, transparent); }
+.chip { min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; border: 1px solid var(--input); font-size: 0.9375rem; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
+.chip:hover { border-color: var(--foreground); }
 .chip[aria-pressed='true'] { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
 
-.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--input); border-radius: 999px; padding: 3px; }
 .seg label { display: grid; place-items: center; min-height: 2.75rem; border-radius: 999px; font-size: 1rem; cursor: pointer; color: var(--muted-foreground); transition: background-color 0.2s, color 0.2s; }
 .seg label:has(:checked) { background: var(--foreground); color: var(--background); }
 .seg label:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
@@ -155,8 +157,12 @@
 /* The lesson fee as one figure: the family's part, the part a Kakak Asuh takes on, and what is still open. */
 .gap-open { border: 1px dashed color-mix(in srgb, var(--foreground) 45%, transparent); }
 /* On night the Kakak Asuh part is lit like a sixth lamp: a glow around it and a beam rising from it. */
-.night .gap-fill { box-shadow: 0 0 90px -10px rgb(250 204 88 / 0.6); }
-.night .gap-fill::before { content: ''; position: absolute; inset: auto 4% 100% 4%; height: 12rem; pointer-events: none; background: linear-gradient(to top, rgb(250 204 88 / 0.3), transparent); filter: blur(22px); }
+.night .gap-fill { box-shadow: 0 0 70px -14px rgb(250 204 88 / 0.5); }
+.night .gap-fill::before { content: ''; position: absolute; inset: auto 0 100% 0; height: 10rem; pointer-events: none; background: radial-gradient(52% 100% at 50% 100%, rgb(250 204 88 / 0.3), transparent 72%); }
+@media (width < 48rem) {
+  .night .gap-fill { box-shadow: 0 0 60px -12px rgb(250 204 88 / 0.5); }
+  .night .gap-fill::before { height: 5rem; }
+}
 /* The last scene repeats the five lights of the first, standing still. */
 .finale > span { filter: blur(20px); }
 @media (width < 48rem) { .finale { opacity: 0.6; } }
@@ -209,11 +215,18 @@ header.head-solid::before { opacity: 1; }
   header.head-solid::before { background: Canvas; -webkit-mask-image: none; mask-image: none; }
   .fiveline { forced-color-adjust: none; }
   [data-slot='accordion-trigger']:focus-visible { outline: 3px solid Highlight; }
+  /* The gap figure is a picture made of backgrounds; keep its three parts apart. */
+  .gap-paid { background: CanvasText; forced-color-adjust: none; }
+  .gap-fill, .gap-key { background: Highlight; forced-color-adjust: none; }
+  .gap-fill { box-shadow: none; }
+  .gap-fill::before { display: none; }
+  .field:focus, .money:focus-within { outline: 3px solid Highlight; outline-offset: 3px; }
 }
 
 /* Visitors who ask their system for more contrast get stronger secondary text and real edges on both grounds. */
 @media (prefers-contrast: more) {
-  :root, .night { --muted-foreground: #EDE5DB; --border: rgb(255 236 214 / 0.5); }
-  .day { --muted-foreground: #2B241F; --border: rgb(23 18 15 / 0.5); }
+  :root, .night { --muted-foreground: #EDE5DB; --border: rgb(255 236 214 / 0.5); --input: rgb(255 236 214 / 0.8); }
+  .day { --muted-foreground: #2B241F; --border: rgb(23 18 15 / 0.5); --input: rgb(23 18 15 / 0.85); }
   .pill, .chip { box-shadow: inset 0 0 0 1.5px currentColor; }
+  .wa-btn { box-shadow: inset 0 0 0 1.5px #06140B; }
 }

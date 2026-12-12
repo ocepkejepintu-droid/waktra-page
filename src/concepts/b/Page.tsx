@@ -59,7 +59,7 @@ function useGroundAt(edge: 'top' | 'bottom') {
   const [ground, setGround] = useState<Ground>('night')
   const { scrollY } = useScroll()
   const read = useCallback(() => {
-    const y = edge === 'top' ? 32 : innerHeight - 40
+    const y = edge === 'top' ? 64 : innerHeight - 40
     let g: Ground = 'night'
     for (const el of document.querySelectorAll<HTMLElement>('[data-ground]')) {
       if (el.getBoundingClientRect().top <= y) g = el.dataset.ground as Ground
@@ -83,10 +83,44 @@ function useGroundAt(edge: 'top' | 'bottom') {
  * The page mounts after the browser has already tried the URL hash, so deep links such as
  * #dukung or #transparansi are honoured here.
  */
+const GIVE_KEY = 'waktra-b-give'
+
 function Boot() {
   const g = useGive()
-  const set = useRef(g.setPurpose)
-  useLayoutEffect(() => set.current('kakakasuh'), [])
+  const api = useRef(g)
+  const resume = useRef(false)
+  const first = useRef(true)
+  // A phone may drop this tab while the donor is in their banking app. Bring their choices back when they return.
+  useLayoutEffect(() => {
+    const s = api.current
+    try {
+      const v = JSON.parse(sessionStorage.getItem(GIVE_KEY) || 'null')
+      if (v && typeof v.purpose === 'string' && v.purpose in B.id.give.purposes) {
+        const n = Math.floor(Number(v.amount))
+        s.setPurpose(v.purpose)
+        s.setMonthly(v.purpose === 'kakakasuh' || v.monthly !== false)
+        s.setAmount(n > 0 && n <= 9999999999 ? n : 0)
+        s.setName(typeof v.name === 'string' ? v.name.slice(0, 200) : '')
+        s.setPaid(v.paid === true)
+        resume.current = n > 0 || v.paid === true
+        return
+      }
+    } catch {
+      /* storage blocked or unreadable: start fresh */
+    }
+    s.setPurpose('kakakasuh')
+  }, [])
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    try {
+      sessionStorage.setItem(GIVE_KEY, JSON.stringify({ purpose: g.purpose, monthly: g.monthly, amount: g.amount, name: g.name, paid: g.paid }))
+    } catch {
+      /* storage blocked: nothing to keep */
+    }
+  }, [g.purpose, g.monthly, g.amount, g.name, g.paid])
   useEffect(() => {
     let id = ''
     try {
@@ -94,7 +128,11 @@ function Boot() {
     } catch {
       return
     }
-    if (!id || id === 'en' || id === 'id' || id === 'top') return
+    if (!id || id === 'en' || id === 'id' || id === 'top') {
+      if (!resume.current) return
+      const back = requestAnimationFrame(() => document.getElementById('transfer')?.scrollIntoView({ behavior: 'instant' }))
+      return () => cancelAnimationFrame(back)
+    }
     const raf = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }))
     return () => cancelAnimationFrame(raf)
   }, [])
@@ -213,6 +251,9 @@ function Count({ to }: { to: string }) {
 }
 
 /** Keeps hyphenated words such as "non-disabilitas" on one line. */
+/** "Kakak Asuh" is a name: never leave half of it at the end of a line. */
+const keepName = (s: string) => s.replace('Kakak Asuh', 'Kakak\u00A0Asuh')
+
 function keepHyphens(text: string) {
   return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))
 }
@@ -273,7 +314,7 @@ function Header() {
             <span aria-hidden className="opacity-50">/</span>
             <span className={cn(lang === 'en' && on)}>EN</span>
           </button>
-          <a href="#dukung" className="pill pill-sm ml-2 hidden md:inline-flex">{t.nav.give}</a>
+          <a href="#dukung" className="pill pill-sm ml-2 hidden md:inline-flex [@media(max-height:33.99rem)_and_(min-width:30rem)]:inline-flex">{t.nav.give}</a>
         </nav>
       </div>
     </header>
@@ -295,7 +336,22 @@ function Stage() {
   const b = useB()
   const ask = useAsk()
   const short = useShort()
-  const reduce = !!useReducedMotion() || short
+  // Large text or wide letter spacing can make the opening taller than the screen. Then the stage grows and does not pin.
+  const intro = useRef<HTMLDivElement>(null)
+  const [tight, setTight] = useState(false)
+  useEffect(() => {
+    const el = intro.current
+    const box = el?.parentElement
+    if (!el || !box) return
+    const check = () => {
+      const cs = getComputedStyle(box)
+      setTight(el.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) > Math.max(window.innerHeight, 544))
+    }
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const reduce = !!useReducedMotion() || short || tight
   const section = useRef<HTMLElement>(null)
   const [stickyRef, { w, h }] = useSize<HTMLDivElement>()
   const { scrollYProgress: p } = useScroll({ target: section, offset: ['start start', 'end end'] })
@@ -326,7 +382,7 @@ function Stage() {
   return (
     <>
       <section ref={section} id="top" data-ground="night" className={cn('ground night relative', !reduce && 'h-[170svh] min-[900px]:h-[200svh]')}>
-        <div ref={stickyRef} className={cn('top-0 h-svh min-h-[34rem] overflow-hidden', reduce ? 'relative' : 'sticky')}>
+        <div ref={stickyRef} className={cn('top-0 overflow-hidden', tight ? 'min-h-[max(100svh,34rem)] pb-10' : 'h-svh min-h-[34rem]', reduce ? 'relative' : 'sticky')}>
           <motion.div style={reduce ? undefined : { opacity: floorO }} className="floor pointer-events-none absolute inset-0" aria-hidden />
           {/* A soft beam behind each column, so the five lights have body and not only sparks. */}
           {w > 0 && (
@@ -353,7 +409,7 @@ function Stage() {
             style={reduce ? undefined : { opacity: introO, y: introY }}
             className={cn('wrap relative z-10 flex h-full flex-col pt-[5.5rem] min-[900px]:pt-20 min-[900px]:pb-[8.5rem]', away && 'pointer-events-none')}
           >
-            <div className="arrive grid max-w-[34rem] gap-5 min-[900px]:my-auto min-[900px]:max-w-[54%] min-[900px]:gap-7">
+            <div ref={intro} className="arrive grid max-w-[34rem] gap-5 min-[900px]:my-auto min-[900px]:max-w-[54%] min-[900px]:gap-7">
               <p className="label">
                 <span className="text-foreground">{b.hero.kicker[0]}</span>
                 <span className="max-sm:hidden"> · </span>
@@ -371,23 +427,26 @@ function Stage() {
                 <a href="#karya" className="tlink hidden text-[0.9375rem] sm:inline">{b.hero.link}</a>
               </div>
               <a href="#transparansi" inert={away} className="text-[0.875rem] leading-normal text-balance text-muted-foreground transition-colors hover:text-foreground [@media(max-height:799px)]:max-[899px]:hidden">
-                {b.hero.trust.split(' · ').flatMap((part, i, all) => [<span key={i} className="sm:whitespace-nowrap">{part}{i < all.length - 1 ? ' ·' : ''}</span>, ' '])}
+                {b.hero.trust.split(' · ').flatMap((part, i, all) => [<span key={i} className="sm:whitespace-nowrap">{part}{i < all.length - 1 ? '\u00A0·' : ''}</span>, ' '])}
               </a>
             </div>
           </motion.div>
 
           {/* The five pillars, named under their lights (wide screens only). */}
           {geom.wide && w > 0 && (
-            <motion.ol style={reduce ? undefined : { opacity: labelsO }} aria-label={t.pillarsCap} className="pointer-events-none absolute inset-0">
-              {t.pillars.map((name, i) => {
-                const r = barRect(geom, i)
-                return (
-                  <li key={name} className="absolute text-[0.8125rem] leading-[1.3] text-muted-foreground" style={{ left: r.left, width: r.width + 14, top: geom.base + 18 }}>
-                    {name}
-                  </li>
-                )
-              })}
-            </motion.ol>
+            <motion.div style={reduce ? undefined : { opacity: labelsO }} className="pointer-events-none absolute inset-0">
+              <ol aria-label={t.pillarsCap}>
+                {t.pillars.map((name, i) => {
+                  const r = barRect(geom, i)
+                  return (
+                    <li key={name} className="absolute text-[0.8125rem] leading-[1.3] text-muted-foreground" style={{ left: r.left, width: r.width + 14, top: geom.base + 18 }}>
+                      {name}
+                    </li>
+                  )
+                })}
+              </ol>
+              <p aria-hidden className="label absolute" style={{ left: barRect(geom, 0).left, top: geom.base + 64 }}>{t.pillarsCap}</p>
+            </motion.div>
           )}
 
           {/* Frame B: what we believe, lit word by word as the five lights become one voice. */}
@@ -432,14 +491,19 @@ function Evidence() {
   const b = useB()
   const reduce = useReducedMotion()
   const g = groundOf('karya')
-  const rows = b.proof.rows.map((f, i) => (i === 1 ? { ...f, d: t.proof.groups.join(' · ') } : f))
+  const rows = b.proof.rows.map((f, i) => (i === 1 ? { ...f, d: t.proof.groups.join('\u00A0· ') } : f))
   return (
     <section id="karya" data-ground={g} className={cn('ground relative', g)}>
       {/* The line the stage settles into: it overlaps the last two pixels of the pinned frame. */}
       <div className="wrap relative z-10 -mt-[2px]"><FiveLine /></div>
       <div className="wrap pt-24 pb-28 md:pt-28 md:pb-40">
         <Reveal className="grid max-w-[58rem] gap-5">
-          <p className="label">{b.proof.kicker}</p>
+          <p className="label">
+            {b.proof.kicker[0]}
+            <span className="max-sm:hidden"> · </span>
+            <br className="sm:hidden" />
+            {b.proof.kicker[1]}
+          </p>
           <h2 className="display h2">{t.proof.title}</h2>
         </Reveal>
 
@@ -461,29 +525,31 @@ function Evidence() {
         {/* The seven songs, each with a picture drawn from its title. */}
         <div className="mt-20 md:mt-28">
           <h3 className="label">{b.proof.songs.tag}</h3>
-          {/* The first song is the lead picture; the other six sit around it. */}
-          <ol className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 md:mt-8 md:grid-cols-4 md:gap-x-10 md:gap-y-12">
-            {t.songs.map(([title, by], i) => (
-              <motion.li
-                key={title}
-                className={cn('grid content-start gap-3.5', i === 0 && 'col-span-2 md:row-span-2 md:gap-5')}
-                initial={reduce ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-                transition={{ duration: 0.8, ease: EASE, delay: (i % 4) * 0.08 }}
-              >
-                <Sleeve i={i} className="aspect-square w-full" />
-                <div className="grid gap-1">
-                  <p className={cn('font-display leading-[1.25] font-light tracking-[-0.02em]', i === 0 ? 'text-[1.375rem] md:text-[1.75rem]' : 'text-[1rem] md:text-[1.1875rem]')}>{title}</p>
-                  <p className="text-[0.8125rem] text-muted-foreground">{by || t.proof.byStudent}</p>
-                </div>
-              </motion.li>
-            ))}
-            <li className="col-span-2 grid content-end gap-3 pb-1 max-md:pt-2">
+          <p className="small mt-2 max-w-[58ch]">{b.proof.songs.art}</p>
+          {/* The first song is the lead picture; the other six sit around it. The list holds the seven songs only. */}
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 md:mt-8 md:grid-cols-4 md:gap-x-10 md:gap-y-12">
+            <ol role="list" className="contents">
+              {t.songs.map(([title, by], i) => (
+                <motion.li
+                  key={title}
+                  className={cn('grid content-start gap-3.5', i === 0 && 'col-span-2 md:row-span-2 md:gap-5')}
+                  initial={reduce ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+                  transition={{ duration: 0.8, ease: EASE, delay: (i % 4) * 0.08 }}
+                >
+                  <Sleeve i={i} className="aspect-square w-full" />
+                  <div className="grid gap-1">
+                    <p className={cn('font-display leading-[1.25] font-light tracking-[-0.02em]', i === 0 ? 'text-[1.375rem] md:text-[1.75rem]' : 'text-[1rem] md:text-[1.1875rem]')}>{title}</p>
+                    <p className="text-[0.8125rem] text-muted-foreground">{by || t.proof.byStudent}</p>
+                  </div>
+                </motion.li>
+              ))}
+            </ol>
+            <div className="col-span-2 grid content-end gap-3 pb-1 max-md:pt-2">
               <p className="max-w-[26ch] text-[1.125rem] leading-[1.35] md:text-[1.3125rem]">{b.proof.songs.d}</p>
-              <p className="max-w-[44ch] text-[0.8125rem] leading-normal text-muted-foreground">{b.proof.songs.art}</p>
-            </li>
-          </ol>
+            </div>
+          </div>
         </div>
 
         <ul className="mt-20 grid gap-x-10 border-b border-border md:mt-28 md:grid-cols-2">
@@ -492,7 +558,7 @@ function Evidence() {
               <Reveal delay={i * 0.08} className="grid content-start gap-3 py-8 md:py-10">
                 <Tag note={f.note}>{t.pillars[f.note]}</Tag>
                 <p className="max-w-[32ch] text-[1.3125rem] leading-[1.35] md:text-[1.4375rem]">{f.s}</p>
-                {f.d && <p className="small max-w-[58ch]">{f.d}</p>}
+                {f.d && <p className="small max-w-[58ch]">{f.d.split(' · ').join('\u00A0· ')}</p>}
               </Reveal>
             </li>
           ))}
@@ -509,18 +575,18 @@ function GapBar() {
   const b = useB().need
   const reduce = useReducedMotion()
   const cols = 'grid grid-cols-[42%_minmax(0,1fr)] gap-x-2 text-[0.875rem] leading-tight md:text-[1rem]'
-  const block = 'rounded-[0.625rem] md:rounded-[0.875rem]'
+  const block = 'rounded-[0.875rem]'
   return (
     <figure className="my-16 grid gap-5 md:my-24">
       <p className="label">{b.gapTitle}</p>
       <div role="img" aria-label={b.gapAria} className="grid gap-3.5">
         <div className={cols}>
           <span />
-          <span className="pl-1 text-muted-foreground">{b.gapRest}</span>
+          <span className="text-muted-foreground">{b.gapRest}</span>
         </div>
         {/* Tall enough to be the picture of this section, not a progress bar. */}
-        <div className="flex h-11 gap-2 md:h-16">
-          <span className={cn('w-[42%] bg-foreground', block)} />
+        <div className="flex h-[4.5rem] gap-2 md:h-16">
+          <span className={cn('gap-paid relative z-10 w-[42%] bg-foreground', block)} />
           <span className="relative min-w-0 flex-1">
             <span className={cn('gap-open absolute inset-0', block)} />
             {/* The fourth moment: Kakak Asuh closes most of the gap, once, and stays. On night it is one more light. */}
@@ -536,7 +602,7 @@ function GapBar() {
         </div>
         <div className={cols}>
           <span className="pr-2">{b.gapFamily}</span>
-          <span className="flex items-start gap-2 pl-1"><span className="mt-[0.3em] size-2 shrink-0 rounded-full bg-primary" />{b.gapKakak}</span>
+          <span className="flex items-start gap-2"><span className="gap-key mt-[0.3em] size-2 shrink-0 rounded-full bg-primary" />{b.gapKakak}</span>
         </div>
       </div>
       <figcaption className="text-[0.875rem] text-muted-foreground">{b.gapNote}</figcaption>
@@ -566,7 +632,7 @@ function KakakAsuh() {
 
         <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
           <Reveal className="grid content-start justify-items-start gap-7 lg:col-span-6">
-            <h2 className="display h2">{t.simple.offerTitle}</h2>
+            <h2 className="display h2">{keepName(t.simple.offerTitle)}</h2>
             <p className="lede max-w-[34rem]">{b.need.offerLead}</p>
             <button type="button" data-ask className="pill mt-1" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
           </Reveal>
@@ -584,32 +650,47 @@ function KakakAsuh() {
   )
 }
 
-/** The other four purposes, on paper and directly above the form that takes the choice. */
+/** The other purposes, on paper and directly above the form that takes the choice. */
 function Programs() {
   const { t } = useLang()
   const b = useB()
   const ask = useAsk()
   const g = groundOf('program')
-  const others = OTHER_ORDER.map((k) => t.uses.items.find((u) => u.key === k)!)
+  const rows = [
+    ...OTHER_ORDER.map((k) => {
+      const u = t.uses.items.find((x) => x.key === k)!
+      return { key: k, color: NOTES[u.note] as string | undefined, t: u.t, p: u.p }
+    }),
+    // Not one of the five pillars: wherever the need is greatest.
+    { key: 'umum' as PurposeKey, color: undefined, t: b.give.purposes.umum.t, p: b.give.purposes.umum.p },
+  ]
   return (
     <section data-ground={g} className={cn('ground relative', g)}>
       <div className="wrap">{g !== groundOf('kakak') ? <FiveLine draw /> : <div className="border-t border-border" />}</div>
       <div id="program" className="wrap scroll-mt-24 pt-20 md:pt-28">
         <h2 className="label">{t.simple.otherTitle}</h2>
-        <ul className="mt-6">
-          {others.map((u) => (
-            <li key={u.key} className="border-t border-border last:border-b">
+        <p className="small mt-2">{b.programs.note}</p>
+        {/* The floating ask steps aside here: every row is already a way to give. */}
+        <ul data-ask className="mt-6">
+          {rows.map((r) => (
+            <li key={r.key} className="border-t border-border last:border-b">
               <button
                 type="button"
-                onClick={() => ask(u.key)}
+                onClick={() => ask(r.key)}
+                aria-labelledby={`prog-${r.key}-c prog-${r.key}-t`}
+                aria-describedby={`prog-${r.key}-d`}
                 className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2 py-6 text-left lg:grid-cols-12 lg:gap-x-10"
               >
-                <span className="flex items-baseline gap-3 text-[1.1875rem] leading-snug font-medium lg:col-span-4">
-                  <span className="size-2.5 shrink-0 -translate-y-px" style={{ background: NOTES[u.note] }} aria-hidden />
-                  {u.t}
+                <span id={`prog-${r.key}-t`} className="flex items-baseline gap-3 text-[1.1875rem] leading-snug font-medium lg:col-span-4">
+                  <span className={cn('size-2.5 shrink-0 -translate-y-px', !r.color && 'bg-foreground/40')} style={r.color ? { background: r.color } : undefined} aria-hidden />
+                  {r.t}
                 </span>
-                <span className="small col-span-2 row-start-2 max-w-[62ch] lg:col-span-6 lg:col-start-5 lg:row-start-1">{u.p}</span>
-                <span className="flex items-center gap-2 text-[0.9375rem] whitespace-nowrap lg:col-span-2 lg:col-start-11 lg:justify-self-end">{b.programs.choose} <Arrow /></span>
+                {/* Phones get the short line the form uses, wide screens the full one. */}
+                <span id={`prog-${r.key}-d`} className="small col-span-2 row-start-2 max-w-[62ch] lg:col-span-6 lg:col-start-5 lg:row-start-1">
+                  <span className="md:hidden">{b.give.purposes[r.key].p}</span>
+                  <span className="max-md:hidden">{r.p}</span>
+                </span>
+                <span id={`prog-${r.key}-c`} className="flex items-center gap-2 text-[0.9375rem] whitespace-nowrap lg:col-span-2 lg:col-start-11 lg:justify-self-end">{b.programs.choose} <Arrow /></span>
               </button>
             </li>
           ))}
@@ -697,20 +778,19 @@ function Foot() {
           </div>
         </div>
         <div className="wrap relative grid justify-items-start gap-8 pt-24 pb-24 md:pt-36 md:pb-32">
-          <h2 className="display max-w-[12em] text-[clamp(2rem,4.6vw,4rem)] text-balance">{t.simple.offerTitle}</h2>
+          <h2 className="display max-w-[14em] text-[clamp(2rem,4.6vw,4rem)] text-balance max-[339px]:text-[1.875rem]">{keepName(t.simple.offerTitle)}</h2>
           <button type="button" data-ask className="pill" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
         </div>
       </div>
       <div className="wrap"><div className="border-t border-border" /></div>
-      {/* Short phones bring the floating ask back down here, so the last lines keep clear of it. */}
-      <div className="wrap grid gap-x-10 gap-y-8 pt-14 pb-28 md:grid-cols-12 md:pb-16">
+      <div data-ask className="wrap grid gap-x-10 gap-y-8 pt-14 pb-16 md:grid-cols-12">
         <div className="grid content-start gap-4 md:col-span-6">
           <Mark className="h-9 w-11" />
           <p className="font-display text-[1.125rem] leading-snug font-light tracking-[-0.01em]">{t.footer.name}</p>
           <p className="small max-w-[44ch]">{t.footer.home}</p>
         </div>
         <div className="small grid content-start gap-1.5 md:col-span-6">
-          <p>{t.footer.legal}</p>
+          <p>{t.footer.legal.split(' · ').map((part) => <span key={part} className="block">{part}</span>)}</p>
           <p>{t.footer.address}</p>
           <ul className="pt-1">
             <li>WhatsApp <a className={row} href={'https://wa.me/' + WA_NUMBER} target="_blank" rel="noopener">{WA_DISPLAY}</a></li>
@@ -724,7 +804,7 @@ function Foot() {
   )
 }
 
-/** Phones: one floating ask after the stage. It steps aside for the form, for the keyboard, and for the same ask in the page. */
+/** Phones: one floating ask after the stage. It steps aside for the form, for the keyboard, and wherever the page itself asks. */
 function StickyAsk() {
   const { t, lang } = useLang()
   const b = useB()
@@ -732,6 +812,7 @@ function StickyAsk() {
   const ask = useAsk()
   const ground = useGroundAt('bottom')
   const sent = useSent()
+  const short = useShort()
   const { scrollY } = useScroll()
   const [past, setPast] = useState(false)
   const [atForm, setAtForm] = useState(false)
@@ -743,8 +824,15 @@ function StickyAsk() {
   })
   useEffect(() => {
     const form = document.getElementById('dukung')
-    const io = new IntersectionObserver(([en]) => setAtForm(en.isIntersecting), { rootMargin: '0px 0px -25% 0px' })
-    // The same ask is in the page twice (the appeal and the last scene); step aside for either.
+    const io = new IntersectionObserver(
+      ([en]) => {
+        setAtForm(en.isIntersecting)
+        // A field can keep focus after the visitor scrolls away from the form; the ask comes back anyway.
+        if (!en.isIntersecting) setTyping(false)
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    )
+    // The page asks in several places (the appeal, the programme rows, the last scene); step aside for each.
     const seen = new Set<Element>()
     const io2 = new IntersectionObserver((ens) => {
       for (const en of ens) if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target)
@@ -752,7 +840,11 @@ function StickyAsk() {
     })
     if (form) io.observe(form)
     document.querySelectorAll('[data-ask]').forEach((el) => io2.observe(el))
-    const onFocus = (e: FocusEvent) => setTyping(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+    // Only fields that bring up a keyboard count as typing.
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target
+      setTyping(el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.type !== 'radio' && el.type !== 'checkbox'))
+    }
     const onBlur = () => setTyping(false)
     document.addEventListener('focusin', onFocus)
     document.addEventListener('focusout', onBlur)
@@ -763,7 +855,7 @@ function StickyAsk() {
       document.removeEventListener('focusout', onBlur)
     }
   }, [])
-  const show = past && !atForm && !atAsk && !typing && !sent
+  const show = past && !atForm && !atAsk && !typing && !sent && !short
   // Once the visitor has started, the pill takes them back to where they were instead of starting over.
   const started = g.amount > 0 || g.purpose !== 'kakakasuh' || g.paid || g.name.trim() !== ''
   const label = g.amount ? `${b.sticky.go} · Rp ${fmt(g.amount, lang)}` : started ? b.sticky.goPlain : t.simple.sticky
@@ -774,15 +866,13 @@ function StickyAsk() {
   return (
     <div
       className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pt-10 transition-[opacity,translate] duration-300 md:hidden',
+        'pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pt-3 transition-[opacity,translate] duration-300 md:hidden',
         ground,
         show ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
       )}
       style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
       aria-hidden={!show}
     >
-      {/* A soft blur under the pill, with no colour of its own, so it never paints one ground over another at a seam. */}
-      <span className="absolute inset-0 -z-10 backdrop-blur-md [mask-image:linear-gradient(to_top,#000_45%,transparent)]" aria-hidden />
       <button type="button" className={cn('pill pill-float max-w-full', show && 'pointer-events-auto')} tabIndex={show ? 0 : -1} onClick={go}>
         {label}
       </button>
