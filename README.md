@@ -18,3 +18,14 @@ npm run build:c      # production build to dist/ (deploy this folder)
 ```
 
 `prototype-v1.html` is the original prototype, kept for reference.
+
+## Halaman program (konsep Panggung Malam)
+
+`npm run build:b` juga membuat tiga halaman program, masing-masing di foldernya sendiri:
+`/swararaba/`, `/panggung/` (Panggung Pertunjukan), dan `/komunitas/`. Halaman utama menautkan ketiganya di bagian program.
+
+Isi tiap halaman ada di `src/concepts/b/program/` (`swararaba.ts`, `panggung.ts`, `komunitas.ts`), dalam bahasa Indonesia (`id`) dan Inggris (`en`).
+
+- **Menambah bagian:** tambahkan satu blok ke daftar `blocks` di kedua bahasa. Jenis blok (`text`, `cards`, `note`, `steps`, `names`, `photos`) dijelaskan di `types.ts`.
+- **Mengganti ruang foto:** taruh berkas foto (sebaiknya `.webp`) di folder itu, `import` di atas file isi, lalu isi `src` dan `alt` pada butir foto di kedua bahasa. Tanpa `src`, halaman menampilkan bingkai kosong bertuliskan "Ruang foto".
+- **Halaman baru:** buat file isi baru, daftarkan di `src/program.tsx`, buat `<nama>/index.html` seperti yang sudah ada, dan tambahkan namanya di `pages` pada `vite.config.ts`.

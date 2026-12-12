@@ -12,6 +12,7 @@ import { Sleeve } from './Art'
 import { GiveFlow, Trust } from './GiveFlow'
 import { useSent } from './sent'
 import { WhyStory } from './WhyStory'
+import { PhotoSlot } from './program/PhotoSlot'
 import { COVERS, Player, PlayGlyph, SPOTIFY, play, usePlaying } from './Player'
 import { BAR_H, StageField, barRect, geometry } from './StageField'
 
@@ -35,6 +36,8 @@ export default function Page() {
         <main id="main">
           <Stage />
           <Evidence />
+          <Stance />
+          <ParentVoice />
           <KakakAsuh />
           <Programs />
           <Give />
@@ -621,6 +624,51 @@ function Evidence() {
   )
 }
 
+/* ---------- 3b · a parent's story, with room for photos ---------- */
+
+/** What the foundation asks of every listener: judge the playing, not the disability. */
+function Stance() {
+  const b = useB().stance
+  const g = groundOf('karya')
+  return (
+    <section id="cara-pandang" data-ground={g} className={cn('ground relative', g)}>
+      <div className="wrap"><div className="border-t border-border" /></div>
+      <div className="wrap pt-20 pb-24 md:pt-28 md:pb-32">
+        <Reveal className="grid max-w-[58rem] gap-6">
+          <Tag note={0}>{b.label}</Tag>
+          <h2 className="display h2">{b.title}</h2>
+          <div className="grid max-w-[40rem] gap-5">
+            {b.paras.map((p) => <p key={p} className="lede">{p}</p>)}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+function ParentVoice() {
+  const { t } = useLang()
+  const b = useB()
+  const g = groundOf('karya')
+  const v = t.stories.voices[0]
+  return (
+    <section id="kesaksian" data-ground={g} className={cn('ground relative', g)}>
+      <div className="wrap"><div className="border-t border-border" /></div>
+      <div className="wrap pt-20 pb-24 md:pt-28 md:pb-32">
+        <Reveal className="grid max-w-[58rem] gap-5">
+          <Tag note={3}>{b.voice.label}</Tag>
+          <blockquote className="display max-w-[24em] text-[clamp(1.5rem,3vw,2.375rem)] text-balance">“{v.q}”</blockquote>
+          <p className="small">{v.n} · {v.r}</p>
+        </Reveal>
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {b.voice.photos.map((p, i) => <PhotoSlot key={i} p={p} empty={b.voice.empty} />)}
+        </div>
+        <p className="small max-w-[58ch] pt-8">{t.stories.photoNote}</p>
+      </div>
+    </section>
+  )
+}
+
 /* ---------- 4 · the gap, and the offer that closes it ---------- */
 
 function GapBar() {
@@ -717,6 +765,13 @@ function KakakAsuh() {
             ))}
           </ul>
         </div>
+
+        <div className="mt-20 grid gap-8 md:mt-28">
+          <p className="label">{b.kids.label}</p>
+          <div className="grid grid-cols-2 gap-5 md:gap-6 lg:grid-cols-4">
+            {b.kids.photos.map((p, i) => <PhotoSlot key={i} p={p} empty={b.kids.empty} />)}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -770,6 +825,19 @@ function Programs() {
         <a href="#perusahaan" className="group mt-8 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
           {b.programs.corp} <Arrow />
         </a>
+        {/* Each programme has its own page in its own folder (see src/concepts/b/program). */}
+        <nav aria-label={b.programs.more} className="mt-10 border-t border-border pt-8">
+          <h3 className="label">{b.programs.more}</h3>
+          <ul className="mt-3 flex flex-wrap gap-x-8">
+            {b.programs.pages.map(([slug, name]) => (
+              <li key={slug}>
+                <a href={slug + '/'} className="group inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
+                  {name} <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   )
