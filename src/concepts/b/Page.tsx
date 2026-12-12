@@ -744,6 +744,13 @@ function KakakAsuh() {
             ))}
           </ul>
         </div>
+
+        <div className="mt-20 grid gap-8 md:mt-28">
+          <p className="label">{b.kids.label}</p>
+          <div className="grid grid-cols-2 gap-5 md:gap-6 lg:grid-cols-4">
+            {b.kids.photos.map((p, i) => <PhotoSlot key={i} p={p} empty={b.kids.empty} />)}
+          </div>
+        </div>
       </div>
     </section>
   )
