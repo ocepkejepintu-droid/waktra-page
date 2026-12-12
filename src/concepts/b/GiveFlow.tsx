@@ -66,6 +66,12 @@ export function GiveFlow() {
   // Digits typed since a dot or comma at the end of the amount; -1 when there is none.
   const sep = useRef(-1)
   useEffect(() => () => clearTimeout(timer.current), [])
+  // An ask from elsewhere on the page closes the purpose list; the chosen purpose then shows as one line.
+  useEffect(() => {
+    const close = () => setChoosing(false)
+    addEventListener('waktra-b-ask', close)
+    return () => removeEventListener('waktra-b-ask', close)
+  }, [])
   useEffect(() => {
     if (g.amount) setNeedAmount(false)
   }, [g.amount])
@@ -134,8 +140,11 @@ export function GiveFlow() {
   // Cents are one or two digits after a dot or comma; a thousands group always has three.
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault()
+    const text = e.clipboardData.getData('text')
+    // Text with no digits is not an amount: keep what is there.
+    if (!/\d/.test(text)) return
     sep.current = -1
-    g.setAmount(toAmount(e.clipboardData.getData('text').replace(/[.,]\d{1,2}(?!\d)/, '')))
+    g.setAmount(toAmount(text.replace(/[.,]\d{1,2}(?!\d)/, '')))
   }
   // Step 1's amount field and the one step 3 shows while the amount is missing are the same field twice.
   const amountInput = {
@@ -342,7 +351,8 @@ export function GiveFlow() {
               setTimeout(() => h?.focus({ preventScroll: true }), 600)
             }}
           >
-            {b.toStep3}
+            {/* If it must wrap, it wraps after the question, not before the last word. */}
+            {b.toStep3.split('? ').flatMap((part, i, all) => [<span key={i} className="whitespace-nowrap">{part}{i < all.length - 1 ? '?' : ''}</span>, ' '])}
           </button>
           <p className="small">{b.abroad}</p>
         </section>
@@ -383,7 +393,7 @@ export function GiveFlow() {
           {(!g.paid || g.amount > 0) && (
             <div className="grid gap-3">
               <p className="label" id={uid + 'pv'}>{f.preview}</p>
-              <p aria-labelledby={uid + 'pv'} className="border-l border-border pl-4 text-[1.0625rem] leading-relaxed whitespace-pre-wrap">{msg.text.replaceAll('Kakak Asuh', 'Kakak\u00A0Asuh')}</p>
+              <p aria-labelledby={uid + 'pv'} className="border-l border-border pl-4 text-[1.0625rem] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">{msg.text.replaceAll('Kakak Asuh', 'Kakak\u00A0Asuh')}</p>
             </div>
           )}
 
@@ -468,7 +478,9 @@ export function Trust() {
 
       <div className="grid gap-x-10 gap-y-3 lg:grid-cols-12">
         <h3 className="label lg:col-span-4">{b.partners}</h3>
-        <p className="leading-relaxed text-foreground/85 lg:col-span-8">{t.partners.join('\u00A0· ')}</p>
+        <p className="leading-relaxed text-foreground/85 lg:col-span-8">
+          {t.partners.flatMap((name, i, all) => [<span key={name} className="lg:inline-block lg:max-w-full">{name}{i < all.length - 1 ? '\u00A0·' : ''}</span>, ' '])}
+        </p>
       </div>
     </div>
   )

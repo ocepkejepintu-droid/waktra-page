@@ -100,7 +100,8 @@ function Boot() {
         s.setPurpose(v.purpose)
         s.setMonthly(v.purpose === 'kakakasuh' || v.monthly !== false)
         s.setAmount(n > 0 && n <= 9999999999 ? n : 0)
-        s.setName(typeof v.name === 'string' ? v.name.slice(0, 200) : '')
+        // Cut by whole characters: half an emoji cannot be put into the WhatsApp link.
+        s.setName(typeof v.name === 'string' ? Array.from<string>(v.name.slice(0, 200)).filter((c) => !/^[\uD800-\uDFFF]$/.test(c)).join('') : '')
         s.setPaid(v.paid === true)
         resume.current = n > 0 || v.paid === true
         return
@@ -128,7 +129,10 @@ function Boot() {
     } catch {
       return
     }
-    if (!id || id === 'en' || id === 'id' || id === 'top') {
+    // A reload or a restored tab is the donor coming back, whatever section link they used before. A fresh navigation is a deep link.
+    const nav = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type
+    const returning = nav === 'reload' || nav === 'back_forward' || (document as { wasDiscarded?: boolean }).wasDiscarded === true
+    if (!id || id === 'en' || id === 'id' || id === 'top' || (resume.current && returning)) {
       if (!resume.current) return
       const back = requestAnimationFrame(() => document.getElementById('transfer')?.scrollIntoView({ behavior: 'instant' }))
       return () => cancelAnimationFrame(back)
@@ -169,6 +173,8 @@ function useAsk() {
   const g = useGive()
   return (p: PurposeKey) => {
     g.setPurpose(p)
+    // The form closes its purpose list, so the amount field is on screen when it takes focus.
+    dispatchEvent(new Event('waktra-b-ask'))
     land('langkah-1', 'amount')
   }
 }
@@ -250,7 +256,6 @@ function Count({ to }: { to: string }) {
   return <span ref={ref}>{to}</span>
 }
 
-/** Keeps hyphenated words such as "non-disabilitas" on one line. */
 /** A decree number such as "AHU-0002835..." never breaks at its hyphen; the line breaks before it instead. */
 function keepNumber(s: string): ReactNode {
   const i = s.search(/\S+-/)
@@ -260,6 +265,7 @@ function keepNumber(s: string): ReactNode {
 /** "Kakak Asuh" is a name: never leave half of it at the end of a line. */
 const keepName = (s: string) => s.replace('Kakak Asuh', 'Kakak\u00A0Asuh')
 
+/** Keeps hyphenated words such as "non-disabilitas" on one line. */
 function keepHyphens(text: string) {
   return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))
 }
@@ -351,7 +357,9 @@ function Stage() {
     if (!el || !box) return
     const check = () => {
       const cs = getComputedStyle(box)
-      setTight(el.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) > Math.max(window.innerHeight, 544))
+      // From 900px the lights stand beside the words and the bottom padding only lifts the words above centre: they may run into it.
+      const below = matchMedia('(min-width: 900px)').matches ? 24 : parseFloat(cs.paddingBottom)
+      setTight(el.offsetHeight + parseFloat(cs.paddingTop) + below > Math.max(window.innerHeight, 544))
     }
     const ro = new ResizeObserver(check)
     ro.observe(el)
@@ -408,7 +416,7 @@ function Stage() {
           )}
           <StageField morph={morph} settle={settle} reduce={reduce} />
           {/* Without the pin there is no line at the stage's edge, so let the floor light fade out instead. */}
-          {reduce && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[5%] bg-gradient-to-t from-background to-transparent min-[900px]:h-[18%]" aria-hidden />}
+          {reduce && <div className="ground night pointer-events-none absolute inset-x-0 bottom-0 h-[5%] [mask-image:linear-gradient(to_top,#000,transparent)] min-[900px]:h-[18%]" aria-hidden />}
 
           {/* Frame A: who we are, and the ask. The words stay readable to assistive tech; only the controls switch off once faded. */}
           <motion.div
@@ -522,7 +530,12 @@ function Evidence() {
                 <p className="label max-sm:min-h-[2.2rem]">{t.pillars[STAT_NOTE[i]]}</p>
                 <p className="figure pt-1"><Count to={s.n} /></p>
                 <p className="max-w-[24ch] text-[1.0625rem] leading-snug">{s.l}</p>
-                {i === 3 && <p className="text-[0.8125rem] leading-normal text-muted-foreground">{b.proof.tukDetail}</p>}
+                {/* Wide screens: the appointment and its decree number take a line each, so the number is never left alone. */}
+                {i === 3 && (
+                  <p className="text-[0.8125rem] leading-normal text-muted-foreground">
+                    {b.proof.tukDetail.split(' · ').flatMap((part, k) => [k > 0 && <span key={'s' + k} className="lg:hidden">{' · '}</span>, <span key={k} className="lg:block">{part}</span>])}
+                  </p>
+                )}
               </Reveal>
             </li>
           ))}
@@ -564,7 +577,12 @@ function Evidence() {
               <Reveal delay={i * 0.08} className="grid content-start gap-3 py-8 md:py-10">
                 <Tag note={f.note}>{t.pillars[f.note]}</Tag>
                 <p className="max-w-[32ch] text-[1.3125rem] leading-[1.35] md:text-[1.4375rem]">{f.s}</p>
-                {f.d && <p className="small max-w-[58ch]">{f.d.split(' · ').join('\u00A0· ')}</p>}
+                {/* Wide screens keep each name in the list whole. */}
+                {f.d && (
+                  <p className="small max-w-[58ch]">
+                    {f.d.split(/[ \u00A0]· /).flatMap((part, k, all) => [<span key={k} className="lg:inline-block lg:max-w-full">{part}{k < all.length - 1 ? '\u00A0·' : ''}</span>, ' '])}
+                  </p>
+                )}
               </Reveal>
             </li>
           ))}
@@ -827,6 +845,9 @@ function StickyAsk() {
   useMotionValueEvent(scrollY, 'change', (v) => {
     const top = document.getElementById('top')
     setPast(v > (top ? top.offsetHeight : innerHeight) - innerHeight * 0.6)
+    // The observer below reports only when the form crosses its line. A jump from under the form to above it crosses nothing, so read it here too.
+    const form = document.getElementById('dukung')
+    if (form) setAtForm(form.getBoundingClientRect().top < innerHeight * 0.75)
   })
   useEffect(() => {
     const form = document.getElementById('dukung')
