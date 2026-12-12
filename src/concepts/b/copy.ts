@@ -50,6 +50,16 @@ const id = {
   player: { play: 'Putar', label: 'Pemutar lagu', now: 'Sedang diputar', open: 'Buka di Spotify', close: 'Tutup pemutar' },
   // Parent testimony: the quote and name stay the shared placeholders in content.ts until Ibu Wahyu sends the real ones.
   // Photos: put the file in src/concepts/b/program, import it in Page.tsx and set `src` on the photo (both languages).
+  // Front-page stance, written at Ibu Wahyu's request: a musician is valued for their skill, not pitied for a disability.
+  stance: {
+    label: 'Cara kami memandang',
+    title: 'Dengarkan musiknya dulu.',
+    paras: [
+      'Seorang musisi layak dihargai karena keahliannya: telinga yang terlatih, teknik yang diasah, dan rasa yang ia bawa ke panggung.',
+      'Disabilitas bukan alasan untuk dikasihani, dan bukan alasan untuk menuntut lebih sedikit. Di Lima Nada, setiap murid kami pandang pertama-tama sebagai musisi.',
+      'Jadi ketika Anda menonton mereka tampil, dengarkan musiknya. Tepuk tangan yang paling berarti adalah tepuk tangan untuk permainan yang baik.',
+    ],
+  },
   // Kakak Asuh: 8 empty photo spaces, one per child, until the foundation sends real photos. No names or details of the children here.
   kids: { label: 'Murid WAKTRA', empty: 'Ruang foto', photos: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ alt: '', caption: `Foto anak ${n} menyusul` })) as { src?: string; alt: string; caption: string }[] },
   voice: { label: 'Kesaksian orang tua', empty: 'Ruang foto', photos: [1, 2, 3, 4].map((n) => ({ alt: '', caption: `Foto ${n} menyusul` })) as { src?: string; alt: string; caption: string }[] },
@@ -146,6 +156,15 @@ const en: BCopy = {
     ],
   },
   player: { play: 'Play', label: 'Song player', now: 'Now playing', open: 'Open in Spotify', close: 'Close player' },
+  stance: {
+    label: 'How we see it',
+    title: 'Listen to the music first.',
+    paras: [
+      'A musician deserves respect for their skill: a trained ear, a practised technique, and what they bring to the stage.',
+      'Disability is not a reason for pity, nor a reason to expect less. At Lima Nada, every student is first and foremost a musician.',
+      'So when you watch them perform, listen to the music. The applause that matters most is applause for playing well.',
+    ],
+  },
   kids: { label: 'WAKTRA students', empty: 'Photo space', photos: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ alt: '', caption: `Photo of child ${n} coming soon` })) },
   voice: { label: "A parent's story", empty: 'Photo space', photos: [1, 2, 3, 4].map((n) => ({ alt: '', caption: `Photo ${n} coming soon` })) },
   programs: { choose: 'Choose', corp: 'For companies and CSR programmes', note: 'One time or every month.', more: 'Get to know the programmes', pages: [['swararaba', 'Swararaba'], ['panggung', 'Performance Stage'], ['komunitas', 'Community']] },

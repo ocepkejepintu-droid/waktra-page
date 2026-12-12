@@ -36,6 +36,7 @@ export default function Page() {
         <main id="main">
           <Stage />
           <Evidence />
+          <Stance />
           <ParentVoice />
           <KakakAsuh />
           <Programs />
@@ -624,6 +625,26 @@ function Evidence() {
 }
 
 /* ---------- 3b · a parent's story, with room for photos ---------- */
+
+/** What the foundation asks of every listener: judge the playing, not the disability. */
+function Stance() {
+  const b = useB().stance
+  const g = groundOf('karya')
+  return (
+    <section id="cara-pandang" data-ground={g} className={cn('ground relative', g)}>
+      <div className="wrap"><div className="border-t border-border" /></div>
+      <div className="wrap pt-20 pb-24 md:pt-28 md:pb-32">
+        <Reveal className="grid max-w-[58rem] gap-6">
+          <Tag note={0}>{b.label}</Tag>
+          <h2 className="display h2">{b.title}</h2>
+          <div className="grid max-w-[40rem] gap-5">
+            {b.paras.map((p) => <p key={p} className="lede">{p}</p>)}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
 
 function ParentVoice() {
   const { t } = useLang()
