@@ -150,7 +150,7 @@ export function GiveFlow() {
       if (sep.current > 0) g.setAmount(Math.floor(g.amount / 10 ** sep.current))
       sep.current = -1
     },
-    className: 'font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.5rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:font-sans placeholder:font-normal placeholder:text-muted-foreground/80 max-[359px]:text-[1.3125rem] lg:text-[clamp(1.625rem,2.5vw,2.25rem)]',
+    className: 'font-display w-0 min-w-0 flex-1 bg-transparent py-2 text-[clamp(1.5rem,7vw,2.5rem)] leading-tight font-light tracking-[-0.02em] tabular-nums placeholder:font-sans placeholder:font-normal placeholder:text-muted-foreground/80 max-[359px]:py-2.5 max-[359px]:text-[1.3125rem] lg:text-[clamp(1.625rem,2.5vw,2.25rem)]',
   }
 
   const copy = async (what: 'acct' | 'amt', text: string) => {
@@ -303,9 +303,11 @@ export function GiveFlow() {
           <div className="grid gap-1.5">
             <p className="label">{b.holderLabel}</p>
             <p className="leading-snug font-medium">{b.holder}</p>
-            {/* The decree and registration numbers stay whole while they fit, and break only when the line cannot hold them. */}
+            {/* The decree and registration numbers stay whole while they fit, and break only when the line cannot hold them. One per line. */}
             <p className="small">
-              {t.legal.rows[2][0]}: <span className="inline-block max-w-full [overflow-wrap:anywhere]">{t.legal.rows[2][1]}</span> · <span className="inline-block max-w-full [overflow-wrap:anywhere]">{t.legal.rows[3].join(' ')}</span>
+              {t.legal.rows[2][0]}: <span className="inline-block max-w-full [overflow-wrap:anywhere]">{t.legal.rows[2][1]}</span>
+              <br />
+              <span className="inline-block max-w-full [overflow-wrap:anywhere]">{t.legal.rows[3].join(' ')}</span>
             </p>
             <p className="small">{b.relation}</p>
           </div>
@@ -381,7 +383,7 @@ export function GiveFlow() {
           {(!g.paid || g.amount > 0) && (
             <div className="grid gap-3">
               <p className="label" id={uid + 'pv'}>{f.preview}</p>
-              <p aria-labelledby={uid + 'pv'} className="border-l border-border pl-4 text-[1.0625rem] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+              <p aria-labelledby={uid + 'pv'} className="border-l border-border pl-4 text-[1.0625rem] leading-relaxed whitespace-pre-wrap">{msg.text.replaceAll('Kakak Asuh', 'Kakak\u00A0Asuh')}</p>
             </div>
           )}
 

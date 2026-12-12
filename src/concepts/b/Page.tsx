@@ -251,6 +251,12 @@ function Count({ to }: { to: string }) {
 }
 
 /** Keeps hyphenated words such as "non-disabilitas" on one line. */
+/** A decree number such as "AHU-0002835..." never breaks at its hyphen; the line breaks before it instead. */
+function keepNumber(s: string): ReactNode {
+  const i = s.search(/\S+-/)
+  return i < 0 ? s : <>{s.slice(0, i)}<span className="whitespace-nowrap">{s.slice(i)}</span></>
+}
+
 /** "Kakak Asuh" is a name: never leave half of it at the end of a line. */
 const keepName = (s: string) => s.replace('Kakak Asuh', 'Kakak\u00A0Asuh')
 
@@ -407,9 +413,9 @@ function Stage() {
           {/* Frame A: who we are, and the ask. The words stay readable to assistive tech; only the controls switch off once faded. */}
           <motion.div
             style={reduce ? undefined : { opacity: introO, y: introY }}
-            className={cn('wrap relative z-10 flex h-full flex-col pt-[5.5rem] min-[900px]:pt-20 min-[900px]:pb-[8.5rem]', away && 'pointer-events-none')}
+            className={cn('wrap relative z-10 flex h-full flex-col pt-[5.5rem] min-[900px]:pt-20 min-[900px]:pb-[8.5rem] [@media(max-height:599px)]:max-[899px]:pt-[4.5rem]', away && 'pointer-events-none')}
           >
-            <div ref={intro} className="arrive grid max-w-[34rem] gap-5 min-[900px]:my-auto min-[900px]:max-w-[54%] min-[900px]:gap-7">
+            <div ref={intro} className="arrive grid max-w-[34rem] gap-5 [@media(max-height:599px)]:max-[899px]:gap-4 min-[900px]:my-auto min-[900px]:max-w-[54%] min-[900px]:gap-7">
               <p className="label">
                 <span className="text-foreground">{b.hero.kicker[0]}</span>
                 <span className="max-sm:hidden"> · </span>
@@ -426,7 +432,7 @@ function Stage() {
                 <button type="button" className="pill" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
                 <a href="#karya" className="tlink hidden text-[0.9375rem] sm:inline">{b.hero.link}</a>
               </div>
-              <a href="#transparansi" inert={away} className="text-[0.875rem] leading-normal text-balance text-muted-foreground transition-colors hover:text-foreground [@media(max-height:799px)]:max-[899px]:hidden">
+              <a href="#transparansi" inert={away} className="py-px text-[0.875rem] leading-normal text-balance text-muted-foreground transition-colors hover:text-foreground [@media(max-height:799px)]:max-[899px]:hidden">
                 {b.hero.trust.split(' · ').flatMap((part, i, all) => [<span key={i} className="sm:whitespace-nowrap">{part}{i < all.length - 1 ? '\u00A0·' : ''}</span>, ' '])}
               </a>
             </div>
@@ -630,11 +636,11 @@ function KakakAsuh() {
 
         <GapBar />
 
-        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
+        <div data-ask className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
           <Reveal className="grid content-start justify-items-start gap-7 lg:col-span-6">
             <h2 className="display h2">{keepName(t.simple.offerTitle)}</h2>
             <p className="lede max-w-[34rem]">{b.need.offerLead}</p>
-            <button type="button" data-ask className="pill mt-1" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
+            <button type="button" className="pill mt-1" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
           </Reveal>
           <ul className="lg:col-span-6 lg:col-start-7">
             {b.need.points.map((pt) => (
@@ -777,9 +783,9 @@ function Foot() {
             ))}
           </div>
         </div>
-        <div className="wrap relative grid justify-items-start gap-8 pt-24 pb-24 md:pt-36 md:pb-32">
+        <div data-ask className="wrap relative grid justify-items-start gap-8 pt-24 pb-24 md:pt-36 md:pb-32">
           <h2 className="display max-w-[14em] text-[clamp(2rem,4.6vw,4rem)] text-balance max-[339px]:text-[1.875rem]">{keepName(t.simple.offerTitle)}</h2>
-          <button type="button" data-ask className="pill" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
+          <button type="button" className="pill" onClick={() => ask('kakakasuh')}>{t.simple.heroCta}</button>
         </div>
       </div>
       <div className="wrap"><div className="border-t border-border" /></div>
@@ -790,7 +796,7 @@ function Foot() {
           <p className="small max-w-[44ch]">{t.footer.home}</p>
         </div>
         <div className="small grid content-start gap-1.5 md:col-span-6">
-          <p>{t.footer.legal.split(' · ').map((part) => <span key={part} className="block">{part}</span>)}</p>
+          <p>{t.footer.legal.split(' · ').map((part) => <span key={part} className="block">{keepNumber(part)}</span>)}</p>
           <p>{t.footer.address}</p>
           <ul className="pt-1">
             <li>WhatsApp <a className={row} href={'https://wa.me/' + WA_NUMBER} target="_blank" rel="noopener">{WA_DISPLAY}</a></li>
@@ -826,13 +832,14 @@ function StickyAsk() {
     const form = document.getElementById('dukung')
     const io = new IntersectionObserver(
       ([en]) => {
-        setAtForm(en.isIntersecting)
+        // Past the form the last scene carries the ask, so the pill stays away instead of returning for one screen.
+        setAtForm(en.isIntersecting || en.boundingClientRect.top < 0)
         // A field can keep focus after the visitor scrolls away from the form; the ask comes back anyway.
         if (!en.isIntersecting) setTyping(false)
       },
       { rootMargin: '0px 0px -25% 0px' },
     )
-    // The page asks in several places (the appeal, the programme rows, the last scene); step aside for each.
+    // The page asks in several places (the offer, the programme rows, the last scene); step aside for each whole block.
     const seen = new Set<Element>()
     const io2 = new IntersectionObserver((ens) => {
       for (const en of ens) if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target)
