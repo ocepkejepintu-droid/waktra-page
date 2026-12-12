@@ -14,7 +14,7 @@ const id = {
   },
   proof: {
     kicker: ['Sanggar WAKTRA sejak 2023', 'Yayasan Lima Nada sejak 2025'],
-    songs: { tag: 'Karya yang sudah dirilis', d: 'Dari menulis lagu, merekam, sampai rilis.', art: 'Gambar di bawah adalah ilustrasi yang kami buat dari judul lagu, bukan sampul aslinya.' },
+    songs: { tag: 'Karya yang sudah dirilis', d: 'Dari menulis lagu, merekam, sampai rilis.', art: 'Gambar di bawah adalah ilustrasi yang kami buat dari judul lagu, bukan sampul aslinya. Lagu bertanda ▶ bisa diputar di sini.' },
     tukDetail: 'Ditunjuk 14 Juli 2025 · SK No. 26/140725/SK-TUK/LSKM',
     rows: [
       { note: 1, s: 'Murid kami tampil di Living World Denpasar dan Trans Studio Mall Bali.', d: 'Pentas Seni Disabilitas Berani Tampil · Waktra Serenade · Hari Disabilitas Internasional · Hari Autis Internasional' },
@@ -26,6 +26,14 @@ const id = {
     title: 'Banyak orang tua hanya mampu membayar sebagian biaya les.',
     text: 'Selama ini kegiatan kami hidup dari biaya les, dan pemasukan itu naik turun. Selisih yang tidak terbayar ditanggung sendiri oleh yayasan dan pendirinya.',
     offerLead: 'Anda menanggung sebagian biaya les bulanan seorang murid WAKTRA. Keluarganya tetap membayar bagiannya. Dukungan rutin menjaga kelas inklusi tetap berjalan dan menambah kursi beasiswa.',
+    why: {
+      tag: 'Kenapa hanya sebagian?',
+      steps: [
+        { t: 'Merawat anak, setiap hari', p: 'Banyak orang tua murid kami harus merawat anaknya setiap hari.' },
+        { t: 'Tidak bisa bekerja', p: 'Karena itu mereka tidak bisa bekerja, dan penghasilan keluarga berkurang.' },
+        { t: 'Hanya mampu membayar sebagian', p: 'Sisanya selama ini ditanggung yayasan. Di sinilah Kakak\u00A0Asuh membantu.' },
+      ],
+    },
     gapTitle: 'Biaya les bulanan seorang murid',
     gapFamily: 'Dibayar keluarga',
     gapRest: 'Selisihnya',
@@ -38,6 +46,7 @@ const id = {
       { t: 'Tanda terima resmi dari yayasan', p: 'Setiap dukungan dicatat dan dibalas dengan bukti penerimaan.' },
     ],
   },
+  player: { play: 'Putar', label: 'Pemutar lagu', now: 'Sedang diputar', open: 'Buka di Spotify', close: 'Tutup pemutar' },
   programs: { choose: 'Pilih', corp: 'Untuk perusahaan dan program CSR', note: 'Bisa satu kali atau setiap bulan.' },
   give: {
     step: 'Langkah',
@@ -97,7 +106,7 @@ const en: BCopy = {
   },
   proof: {
     kicker: ['WAKTRA studio since 2023', 'Lima Nada foundation since 2025'],
-    songs: { tag: 'Songs already released', d: 'From writing the songs to recording and releasing them.', art: 'The pictures below are illustrations we drew from the song titles, not the original covers.' },
+    songs: { tag: 'Songs already released', d: 'From writing the songs to recording and releasing them.', art: 'The pictures below are illustrations we drew from the song titles, not the original covers. Songs marked ▶ play right here.' },
     tukDetail: 'TUK stands for Tempat Uji Kompetensi. Appointed 14 July 2025 · SK No. 26/140725/SK-TUK/LSKM',
     rows: [
       { note: 1, s: 'Our students have performed at Living World Denpasar and Trans Studio Mall Bali.', d: 'Berani Tampil disability arts show · Waktra Serenade · International Day of Persons with Disabilities · World Autism Day' },
@@ -109,6 +118,14 @@ const en: BCopy = {
     title: 'Many parents can pay only part of the fee.',
     text: 'Until now our work has lived on lesson fees, and that income rises and falls. The foundation and its founder have covered the difference themselves.',
     offerLead: "You cover part of one WAKTRA student's monthly lessons. The family still pays its share. Regular support keeps inclusive classes running and opens more scholarship places.",
+    why: {
+      tag: 'Why only part?',
+      steps: [
+        { t: 'Caring for their child, every day', p: "Many of our students' parents must care for their child every day." },
+        { t: 'So they cannot work', p: 'Because of that they cannot work, and the family earns less.' },
+        { t: 'They can pay only part', p: 'The foundation has covered the rest. This is where a Kakak\u00A0Asuh helps.' },
+      ],
+    },
     gapTitle: "One student's monthly lesson fee",
     gapFamily: 'Paid by the family',
     gapRest: 'The difference',
@@ -121,6 +138,7 @@ const en: BCopy = {
       { t: 'An official receipt from the foundation', p: 'Every gift is recorded and answered with a receipt.' },
     ],
   },
+  player: { play: 'Play', label: 'Song player', now: 'Now playing', open: 'Open in Spotify', close: 'Close player' },
   programs: { choose: 'Choose', corp: 'For companies and CSR programmes', note: 'One time or every month.' },
   give: {
     step: 'Step',

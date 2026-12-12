@@ -11,6 +11,8 @@ import { B } from './copy'
 import { Sleeve } from './Art'
 import { GiveFlow, Trust } from './GiveFlow'
 import { useSent } from './sent'
+import { WhyStory } from './WhyStory'
+import { Player, PlayGlyph, SPOTIFY, play, usePlaying } from './Player'
 import { BAR_H, StageField, barRect, geometry } from './StageField'
 
 /*
@@ -40,6 +42,7 @@ export default function Page() {
         </main>
         <Foot />
         <StickyAsk />
+        <Player />
       </GiveProvider>
     </LangProvider>
   )
@@ -508,6 +511,7 @@ function Evidence() {
   const { t } = useLang()
   const b = useB()
   const reduce = useReducedMotion()
+  const playing = usePlaying()
   const g = groundOf('karya')
   const rows = b.proof.rows.map((f, i) => (i === 1 ? { ...f, d: t.proof.groups.join('\u00A0· ') } : f))
   return (
@@ -561,7 +565,23 @@ function Evidence() {
                   viewport={{ once: true, margin: '0px 0px -8% 0px' }}
                   transition={{ duration: 0.8, ease: EASE, delay: (i % 4) * 0.08 }}
                 >
-                  <Sleeve i={i} className="aspect-square w-full" />
+                  {SPOTIFY[title] ? (
+                    // A song on Spotify: the picture itself is the play button.
+                    <button
+                      type="button"
+                      className="group relative block w-full text-left"
+                      aria-label={`${b.player.play}: ${title}`}
+                      aria-pressed={playing === title}
+                      onClick={() => play(playing === title ? '' : title)}
+                    >
+                      <Sleeve i={i} className="aspect-square w-full transition-transform duration-500 group-hover:-translate-y-0.5" />
+                      <span className={cn('play-badge absolute bottom-3 left-3 grid place-items-center rounded-full', i === 0 ? 'size-14 md:bottom-5 md:left-5 md:size-16' : 'size-11')} aria-hidden>
+                        {playing === title ? <span className="eq"><i /><i /><i /></span> : <PlayGlyph className={i === 0 ? 'ml-0.5 size-6' : 'ml-0.5 size-[1.125rem]'} />}
+                      </span>
+                    </button>
+                  ) : (
+                    <Sleeve i={i} className="aspect-square w-full" />
+                  )}
                   <div className="grid gap-1">
                     <p className={cn('font-display leading-[1.25] font-light tracking-[-0.02em]', i === 0 ? 'text-[1.375rem] md:text-[1.75rem]' : 'text-[1rem] md:text-[1.1875rem]')}>{title}</p>
                     <p className="text-[0.8125rem] text-muted-foreground">{by || t.proof.byStudent}</p>
@@ -655,6 +675,8 @@ function KakakAsuh() {
           <h2 className="display h2">{b.need.title}</h2>
           <p className="lede mt-2 max-w-[40rem]">{b.need.text}</p>
         </Reveal>
+
+        <WhyStory />
 
         <GapBar />
 
@@ -841,6 +863,7 @@ function StickyAsk() {
   const ground = useGroundAt('bottom')
   const sent = useSent()
   const short = useShort()
+  const playing = usePlaying()
   const { scrollY } = useScroll()
   const [past, setPast] = useState(false)
   const [atForm, setAtForm] = useState(false)
@@ -887,7 +910,7 @@ function StickyAsk() {
       document.removeEventListener('focusout', onBlur)
     }
   }, [])
-  const show = past && !atForm && !atAsk && !typing && !sent && !short
+  const show = past && !atForm && !atAsk && !typing && !sent && !short && !playing
   // Once the visitor has started, the pill takes them back to where they were instead of starting over.
   const started = g.amount > 0 || g.purpose !== 'kakakasuh' || g.paid || g.name.trim() !== ''
   const label = g.amount ? `${b.sticky.go} · Rp ${fmt(g.amount, lang)}` : started ? b.sticky.goPlain : t.simple.sticky
