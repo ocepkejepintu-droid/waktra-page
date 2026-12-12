@@ -1,6 +1,7 @@
 // Isi halaman Swararaba, dalam bahasa Indonesia dan Inggris.
 //
 // Aturan isi (dari Ibu Wahyu):
+// - Urutan alat (Ibu, Dec 12): buku audio dulu, dipakai bersamaan dengan buku raba; lalu papan peraga logam, keping notasi 3D.
 // - Papan disebut "papan peraga logam", bukan papan magnetik; yang bermagnet adalah keping 3D.
 // - Guru musik tunanetra adalah guru Sanggar Sunar Sanggita (didirikan Pak Wiguna), bukan di bawah Lima Nada;
 //   kolaborasinya untuk pelatihan.
@@ -34,10 +35,10 @@ export const SWARARABA: ProgramCopy = {
         kind: 'cards', ground: 'day', label: 'Alat peraga', title: 'Empat alat peraga, dipakai bersama sebagai satu sistem.',
         lead: 'Keempatnya lahir dari riset dan uji coba. Dalam pelatihan, keempatnya tidak dipakai terpisah, melainkan saling melengkapi.',
         items: [
-          { t: 'Buku raba', p: 'Simbol notasi balok yang timbul dan dapat dikenali lewat ujung jari.' },
+          { t: 'Buku audio', p: 'Penjelasan lewat suara yang menuntun setiap langkah belajar. Buku audio dipakai bersamaan dengan buku raba.' },
+          { t: 'Buku raba', p: 'Simbol notasi balok yang timbul dan dapat dikenali lewat ujung jari, sambil mendengarkan buku audio.' },
           { t: 'Papan peraga logam', p: 'Papan logam bergaris paranada, tempat notasi disusun selama belajar.' },
           { t: 'Keping notasi 3D', p: 'Simbol notasi hasil cetak 3D dengan magnet di dalamnya, sehingga menempel di papan peraga logam dan dapat dipindah-pindah.' },
-          { t: 'Buku audio', p: 'Penjelasan lewat suara yang menuntun setiap langkah belajar.' },
         ],
       },
       {
@@ -98,10 +99,10 @@ export const SWARARABA: ProgramCopy = {
         kind: 'cards', ground: 'day', label: 'Teaching tools', title: 'Four teaching tools, used together as one system.',
         lead: 'All four came out of research and trial. In training they are not used on their own; each one completes the others.',
         items: [
-          { t: 'Tactile book', p: 'Raised staff notation symbols that can be recognised with the fingertips.' },
+          { t: 'Audio book', p: 'Spoken explanation that guides each step of learning. The audio book is used together with the tactile book.' },
+          { t: 'Tactile book', p: 'Raised staff notation symbols that can be recognised with the fingertips, while listening to the audio book.' },
           { t: 'Metal display board', p: 'A metal board with staff lines, where notation is laid out while learning.' },
           { t: '3D notation pieces', p: '3D-printed notation symbols with magnets inside, so they hold to the metal board and can be moved around.' },
-          { t: 'Audio book', p: 'Spoken explanation that guides each step of learning.' },
         ],
       },
       {
